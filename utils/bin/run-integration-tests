@@ -385,8 +385,16 @@ if [ "$PLATFORM" = "android" ]; then
         fi
         expose_baresip_to_device "$DEVICE_ID"
     fi
+elif [ "$EMULATOR" = true ]; then
+    # The permission plugin is mocked, but native code such as the contact
+    # import asks iOS itself, and an unanswered system prompt stalls the app.
+    # Granting "all" is not honoured for contacts, so each service is named.
+    for service in contacts microphone; do
+        xcrun simctl privacy "$DEVICE_ID" grant "$service" "$PACKAGE"
+    done
+    echo "🔓 Privacy permissions granted to $PACKAGE on the simulator"
 else
-    echo "📱 iOS — runtime permissions aren't handled on this platform and instead we just act as if they are all accepted."
+    echo "📱 iOS device — runtime permissions can't be granted up front, so the tests act as if they are all accepted."
     echo "   If a test relies on actually having a permission, it will fail."
 fi
 
