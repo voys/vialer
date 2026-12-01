@@ -22,6 +22,8 @@ DART_DEFINES=(
     "INTEGRATION_TEST_RUNNER=true"
     "INTEGRATION_TEST_SUITE=$SUITE"
     "INTEGRATION_TEST_BARESIP_HOST=$BARESIP_HOST"
+    # These APKs only ever run on emulator.wtf's emulators.
+    "INTEGRATION_TEST_ON_EMULATOR=true"
 )
 
 # build.gradle reads the brand from the dart-defines Flutter hands to Gradle,
