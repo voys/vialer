@@ -20,7 +20,7 @@ import 'test_log.dart';
 /// [netstrings](https://cr.yp.to/proto/netstrings.txt) wrapping a JSON payload:
 /// `<byte length of the json>:<json>,`.
 class BaresipClient {
-  BaresipClient._(this._socket, this._subscription, this._received);
+  BaresipClient._(this._socket, this._subscription, this._messages);
 
   static const _host = String.fromEnvironment(
     'INTEGRATION_TEST_BARESIP_HOST',
@@ -31,7 +31,7 @@ class BaresipClient {
 
   final Socket _socket;
   final StreamSubscription<Uint8List> _subscription;
-  final StringBuffer _received;
+  final List<Map<String, dynamic>> _messages;
 
   /// Only used to give every command a distinguishable token, which baresip
   /// echoes back in its response so the log can be correlated.
@@ -56,64 +56,71 @@ class BaresipClient {
       );
     }
 
-    final received = StringBuffer();
-    var loggedMessages = 0;
+    final pending = <int>[];
+    final messages = <Map<String, dynamic>>[];
 
     // ignore: cancel_subscriptions
     final subscription = socket.listen(
       (data) {
-        received.write(utf8.decode(data, allowMalformed: true));
-
-        final messages = _messagesIn(received.toString()).toList();
-        messages.skip(loggedMessages).forEach(_log);
-        loggedMessages = messages.length;
+        pending.addAll(data);
+        for (final message in _takeMessages(pending)) {
+          messages.add(message);
+          _log(message);
+        }
       },
       onError: (Object e) => TestLog.warning('baresip socket error: $e'),
     );
 
-    return BaresipClient._(socket, subscription, received);
+    return BaresipClient._(socket, subscription, messages);
   }
 
   /// Whether baresip has reported that a call ended, which it broadcasts as a
   /// `CALL_CLOSED` event to every connected ctrl_tcp client.
-  bool get hasSeenCallClosed => _events.any(
+  bool get hasSeenCallClosed => _messages.any(
     (event) => event['type'] == 'CALL_CLOSED',
   );
 
   /// Why baresip's call ended, such as `480 Temporarily Unavailable`, or null
   /// while it hasn't.
-  String? get callClosedReason => _events
+  String? get callClosedReason => _messages
       .where((event) => event['type'] == 'CALL_CLOSED')
       .map((event) => '${event['param'] ?? 'no reason given'}')
       .firstOrNull;
 
   /// The DTMF digits baresip received from the app, in order.
-  String get receivedDtmf => _events
+  String get receivedDtmf => _messages
       .where((event) => event['type'] == 'CALL_DTMF_START')
       .map((event) => event['param'])
       .join();
 
-  Iterable<Map<String, dynamic>> get _events =>
-      _messagesIn(_received.toString());
-
-  /// Every complete message in what baresip sent, decoded from its netstrings.
-  static Iterable<Map<String, dynamic>> _messagesIn(String buffer) sync* {
-    var offset = 0;
+  /// Removes every complete netstring from [pending] and decodes its payload.
+  ///
+  /// Works on bytes rather than a decoded string because the netstring length
+  /// counts bytes, and a packet can end halfway through a multi-byte
+  /// character, such as in a display name.
+  static List<Map<String, dynamic>> _takeMessages(List<int> pending) {
+    final messages = <Map<String, dynamic>>[];
     while (true) {
-      final separator = buffer.indexOf(':', offset);
-      if (separator == -1) return;
+      final separator = pending.indexOf(_colon);
+      if (separator == -1) break;
 
-      final length = int.tryParse(buffer.substring(offset, separator));
+      final length = int.tryParse(
+        String.fromCharCodes(pending.sublist(0, separator)),
+      );
       final end = separator + 1 + (length ?? 0);
-      if (length == null || end > buffer.length) return;
+      // Wait until the trailing comma that closes the netstring has arrived.
+      if (length == null || end >= pending.length) break;
 
-      final payload = jsonDecode(buffer.substring(separator + 1, end));
-      if (payload is Map<String, dynamic>) yield payload;
+      final payload = utf8.decode(pending.sublist(separator + 1, end));
+      pending.removeRange(0, end + 1);
 
-      // Skip the trailing comma that closes every netstring.
-      offset = end + 1;
+      final message = jsonDecode(payload);
+      if (message is Map<String, dynamic>) messages.add(message);
     }
+    return messages;
   }
+
+  static final _colon = ':'.codeUnitAt(0);
 
   /// Events say what happened to the call, responses whether a command
   /// worked.
