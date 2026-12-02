@@ -37,9 +37,9 @@ format:
   script:
     - dart format . --set-exit-if-changed
 
-analyze:
+# Generates the git-ignored code that analysis and tests need.
+.flutter-codegen:
   extends: .flutter
-  stage: static analysis
   before_script:
     - !reference [ .flutter, before_script ]
     - bash utils/ci/codemagic/bin/configure_font_awesome_gitlab_access.sh
@@ -54,6 +54,10 @@ analyze:
     - bash utils/bin/pigeon.sh
     - dart run build_runner build --delete-conflicting-outputs
     - touch .env
+
+analyze:
+  extends: .flutter-codegen
+  stage: static analysis
   script:
     - dart analyze . --fatal-infos --fatal-warnings
 
