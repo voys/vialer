@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -53,6 +54,60 @@ void main() {
 
     await _expectMaximumAttemptsReached(automaticRetry, mock);
     verify(mock.getResult()).called(4);
+  });
+
+  test('Retries that are all overdue at once fail only once', () async {
+    final automaticRetry = AutomaticRetry(
+      schedule: const [
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 20),
+        Duration(milliseconds: 30),
+      ],
+    );
+    final mock = MockDummyClass()..thenReturnFail();
+
+    final result = automaticRetry.run(
+      () async => mock.getResult(),
+      runImmediately: false,
+    );
+    // Blocks the event loop, like a busy machine or an app coming back from
+    // the background, so every retry runs in the same batch of timers.
+    sleep(const Duration(milliseconds: 50));
+
+    await expectLater(
+      result,
+      throwsA(isA<AutomaticRetryMaximumAttemptsReached>()),
+    );
+    verify(mock.getResult()).called(3);
+  });
+
+  test('A retry that throws counts as a failed attempt', () async {
+    final automaticRetry = AutomaticRetry(
+      schedule: const [
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 20),
+      ],
+    );
+    final mock = MockDummyClass();
+
+    var runs = 0;
+    when(mock.getResult()).thenAnswer((_) {
+      if (runs++ == 0) throw const SocketException('No network');
+
+      return const AutomaticRetryTaskOutput(
+        data: '',
+        result: AutomaticRetryTaskResult.fail,
+      );
+    });
+
+    await expectLater(
+      automaticRetry.run(
+        () async => mock.getResult(),
+        runImmediately: false,
+      ),
+      throwsA(isA<AutomaticRetryMaximumAttemptsReached>()),
+    );
+    verify(mock.getResult()).called(2);
   });
 
   test('A task will stop retrying if it completes successfully', () async {
