@@ -81,6 +81,35 @@ void main() {
     verify(mock.getResult()).called(3);
   });
 
+  test('A retry that throws counts as a failed attempt', () async {
+    final automaticRetry = AutomaticRetry(
+      schedule: const [
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 20),
+      ],
+    );
+    final mock = MockDummyClass();
+
+    var runs = 0;
+    when(mock.getResult()).thenAnswer((_) {
+      if (runs++ == 0) throw const SocketException('No network');
+
+      return const AutomaticRetryTaskOutput(
+        data: '',
+        result: AutomaticRetryTaskResult.fail,
+      );
+    });
+
+    await expectLater(
+      automaticRetry.run(
+        () async => mock.getResult(),
+        runImmediately: false,
+      ),
+      throwsA(isA<AutomaticRetryMaximumAttemptsReached>()),
+    );
+    verify(mock.getResult()).called(2);
+  });
+
   test('A task will stop retrying if it completes successfully', () async {
     final automaticRetry = AutomaticRetry(
       schedule: const [

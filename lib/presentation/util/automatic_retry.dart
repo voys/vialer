@@ -74,13 +74,19 @@ class AutomaticRetry with Loggable {
 
     for (final duration in schedule) {
       final timer = Timer(duration, () async {
-        final output = await task();
+        AutomaticRetryTaskOutput<dynamic>? output;
+        try {
+          output = await task();
+        } on Object catch (e) {
+          // Counts as a failed attempt, otherwise the run never ends.
+          logger.warning('AutomaticRetryTask [$name] attempt failed: $e');
+        }
         attemptsLeft--;
         if (completer.isCompleted) return;
 
-        if (output.result == AutomaticRetryTaskResult.success) {
+        if (output?.result == AutomaticRetryTaskResult.success) {
           _timers.cancelAll();
-          completer.complete(output.data as T);
+          completer.complete(output!.data as T);
         } else if (attemptsLeft == 0) {
           completer.completeError(AutomaticRetryMaximumAttemptsReached());
           _logTaskAsFailed(runImmediately: runImmediately);
