@@ -85,6 +85,19 @@ check-brand-urls:
   script:
     - dart ./utils/ci/gitlab/bin/check_brand_urls.dart
 
+run-tests:
+  extends: .flutter-codegen
+  stage: build and test
+  script:
+    - dart pub global activate junitreport
+    - flutter test --file-reporter="json:test-results.json"
+  after_script:
+    - cat test-results.json | dart pub global run junitreport:tojunit --output report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+
 build & test:
   image: dart:latest
   stage: build and test
