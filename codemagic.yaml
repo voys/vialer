@@ -241,12 +241,7 @@ workflows:
         ENABLE_IOS_SANDBOX_PUSH_NOTIFICATIONS: "true"
         FINALIZE_SENTRY_RELEASE: "false"
     triggering:
-      cancel_previous_builds: true
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
+      events: [ ]
     scripts:
       - *use_workflow_build_number
       - *prepare_environment_file
