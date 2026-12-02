@@ -135,7 +135,9 @@ build-app:
     - dart ./bin/remove_build_url.dart
     - dart pub global run ci_utils:build_via_codemagic
   after_script:
-    # after_script starts in a fresh shell at the project root.
+    # after_script starts in a fresh container at the project root, so ci-utils
+    # has to be activated again.
+    - !reference [.ci-utils, before_script]
     - cd ./utils/ci/gitlab && dart pub global run ci_utils:cancel_codemagic_build
 
 .integration-test-codemagic:
@@ -152,6 +154,8 @@ build-app:
   script:
     - dart pub global run ci_utils:build_via_codemagic
   after_script:
+    # after_script starts in a fresh container, so ci-utils has to be activated again.
+    - !reference [.ci-utils, before_script]
     - dart pub global run ci_utils:cancel_codemagic_build
   artifacts:
     when: always
