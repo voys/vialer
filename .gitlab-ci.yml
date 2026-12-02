@@ -147,7 +147,6 @@ build-app:
   needs: []
   rules:
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
-      when: never
     - if: $CI_PIPELINE_SOURCE =~ /^(merge_request_event|push|web)$/
       when: manual
       allow_failure: true
@@ -172,16 +171,6 @@ integration-tests-android:
   timeout: 2h
   variables:
     CODEMAGIC_WORKFLOW: "run-android-integration-tests"
-
-# The merge train runs both suites in a single Codemagic build, so it only has
-# to wait for one build.
-integration-tests:
-  extends: .integration-test-codemagic
-  timeout: 2h 30m
-  rules:
-    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
-  variables:
-    CODEMAGIC_WORKFLOW: "run-all-integration-tests"
 
 integration-tests-android-nightly:
   extends: integration-tests-android
