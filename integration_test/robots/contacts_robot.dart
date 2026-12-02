@@ -570,20 +570,23 @@ class ContactsRobot extends IntegrationTestRobot {
       );
     }
 
-    await device.FlutterContacts.insertContact(
+    await device.FlutterContacts.create(
       device.Contact(
         name: device.Name(first: givenName, last: familyName),
-        phones: [device.Phone(phoneNumber)],
+        phones: [device.Phone(number: phoneNumber)],
       ),
     );
   }
 
   Future<void> deleteDeviceContactsWithGivenName(String givenName) async {
-    for (final contact in await device.FlutterContacts.getContacts()) {
-      if (!contact.displayName.startsWith('$givenName ')) continue;
+    for (final contact in await device.FlutterContacts.getAll()) {
+      final id = contact.id;
+      final displayName = contact.displayName;
+      if (id == null || displayName == null) continue;
+      if (!displayName.startsWith('$givenName ')) continue;
 
-      TestLog.step('🧹', 'Deleting device contact "${contact.displayName}"');
-      await device.FlutterContacts.deleteContact(contact);
+      TestLog.step('🧹', 'Deleting device contact "$displayName"');
+      await device.FlutterContacts.delete(id);
     }
   }
 

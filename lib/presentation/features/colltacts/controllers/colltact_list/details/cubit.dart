@@ -36,6 +36,6 @@ class ColltactDetailsCubit extends Cubit<ColltactDetailsState> {
 
     if (id == null) return;
 
-    await FlutterContacts.openExternalEdit(id);
+    await FlutterContacts.native.showEditor(id);
   }
 }
