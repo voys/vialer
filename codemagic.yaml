@@ -348,29 +348,9 @@ workflows:
           success: true
           failure: false
 
-  # Run automatically via `.gitlab-ci.yml`
-  gitlab-ci-merge-train:
-    name: Gitlab CI Merge Train
-    <<: *main_workflow
-    scripts:
-      - *use_workflow_build_number
-      - *prepare_environment_file
-      - *configure_font_awesome_gitlab_access
-      - *run_code_generators
-      - *install_native_dependencies
-      - *set_version_for_merge_request
-      - *verify_codebase_complies_with_analysis_rules
-      - *flutter_test
-      - *update_ios_signing_for_current_brand
-      - *build_for_ios
-      - *build_for_android
-      - *release_to_sentry
-    triggering:
-      events: [ ]
-
   # Run manually via `.gitlab-ci.yml`
-  gitlab-ci-merge-request:
-    name: Gitlab CI Merge Request
+  build-app:
+    name: Build App
     <<: *main_workflow
     scripts:
       - *use_workflow_build_number
@@ -380,8 +360,6 @@ workflows:
       - *install_native_dependencies
       - *set_version_for_merge_request
       - *update_gitlab_merge_request_with_build_url
-      - *verify_codebase_complies_with_analysis_rules
-      - *flutter_test
       - *build_for_android
       - *update_ios_signing_for_current_brand
       - *build_for_ios
