@@ -11,6 +11,8 @@ import UserNotifications
     private var segment: Segment?
     private var nativeToFlutter: NativeToFlutter?
     private var middleware: Middleware?
+    /// A call started before Flutter's engine was ready, e.g. from Contacts on a cold launch.
+    private var pendingStartCallNumber: String?
 
     private var ringtonePath: String {
         let filename = "ringtone-\(Bundle.brandName)"
@@ -84,6 +86,11 @@ import UserNotifications
         MiddlewareRegistrarSetup.setUp(binaryMessenger: messenger, api: middleware)
         nativeToFlutter = NativeToFlutter(binaryMessenger: messenger)
         NativeClipboardSetup.setUp(binaryMessenger: messenger, api: NativeClipboardApi())
+
+        if let number = pendingStartCallNumber {
+            pendingStartCallNumber = nil
+            nativeToFlutter?.launchDialerAndPopulateNumber(number: number, completion: { _ in })
+        }
     }
 
     /// Handles receiving call starts from outside the application (e.g. contacts)
@@ -91,7 +98,13 @@ import UserNotifications
         guard let handle = userActivity.startCallHandle else { return }
 
         let number = formatPhoneNumber(handle)
-        nativeToFlutter?.launchDialerAndPopulateNumber(number: number, completion: { _ in })
+
+        guard let nativeToFlutter = nativeToFlutter else {
+            pendingStartCallNumber = number
+            return
+        }
+
+        nativeToFlutter.launchDialerAndPopulateNumber(number: number, completion: { _ in })
     }
     
     override func application(_ application: UIApplication,
@@ -108,8 +121,19 @@ import UserNotifications
 }
 
 /// With the scene lifecycle, iOS delivers user activities to the scene delegate, never to the app
-/// delegate.
+/// delegate: on a cold launch in the connection options, otherwise through `continue`.
 class SceneDelegate: FlutterSceneDelegate {
+    override func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        super.scene(scene, willConnectTo: session, options: connectionOptions)
+        connectionOptions.userActivities.forEach {
+            (UIApplication.shared.delegate as? AppDelegate)?.handleStartCall($0)
+        }
+    }
+
     override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         super.scene(scene, continue: userActivity)
         (UIApplication.shared.delegate as? AppDelegate)?.handleStartCall(userActivity)
