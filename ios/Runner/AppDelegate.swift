@@ -5,11 +5,12 @@ import Intents
 import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     private let logger = Logger()
     private let flutterSharedPreferences = FlutterSharedPreferences()
     private var segment: Segment?
     private var nativeToFlutter: NativeToFlutter?
+    private var middleware: Middleware?
 
     private var ringtonePath: String {
         let filename = "ringtone-\(Bundle.brandName)"
@@ -35,18 +36,16 @@ import UserNotifications
 
         UNUserNotificationCenter.current().delegate = self
 
-        let registerPlugins = GeneratedPluginRegistrant.register
-        registerPlugins(self)
-
         if segment == nil {
             segment = Segment(logger: self.logger, prefs: self.flutterSharedPreferences)
             segment?.initialize()
         }
 
         let middleware = Middleware(logger: self.logger, segment: self.segment!)
+        self.middleware = middleware
 
         startPhoneLib(
-            registerPlugins,
+            GeneratedPluginRegistrant.register,
             nativeMiddleware: middleware,
             onCallEnded: { (call) in
                 self.segment?.track(event: "phone-lib-voip-call-ended", properties: [
@@ -67,28 +66,32 @@ import UserNotifications
             ringtonePath: self.ringtonePath
         )
 
-        let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
-        ContactSortHostApiSetup.setUp(binaryMessenger: controller.binaryMessenger, api: ContactSortApi())
-        NativeLoggingSetup.setUp(binaryMessenger: controller.binaryMessenger, api: logger)
-        NativeMetricsSetup.setUp(binaryMessenger: controller.binaryMessenger, api: Metrics())
-        CallScreenBehaviorSetup.setUp(binaryMessenger: controller.binaryMessenger, api: CallScreenBehaviorApi())
-        TonesSetup.setUp(binaryMessenger: controller.binaryMessenger, api: SystemTones())
-        ContactsSetup.setUp(binaryMessenger: controller.binaryMessenger, api: ContactImporter(logger: logger))
-        MiddlewareRegistrarSetup.setUp(binaryMessenger: controller.binaryMessenger, api: middleware)
-        nativeToFlutter = NativeToFlutter(binaryMessenger: controller.binaryMessenger)
-        NativeClipboardSetup.setUp(binaryMessenger: controller.binaryMessenger, api: NativeClipboardApi())
-        
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+        guard let middleware = middleware else { return }
+
+        let messenger = engineBridge.applicationRegistrar.messenger()
+        ContactSortHostApiSetup.setUp(binaryMessenger: messenger, api: ContactSortApi())
+        NativeLoggingSetup.setUp(binaryMessenger: messenger, api: logger)
+        NativeMetricsSetup.setUp(binaryMessenger: messenger, api: Metrics())
+        CallScreenBehaviorSetup.setUp(binaryMessenger: messenger, api: CallScreenBehaviorApi())
+        TonesSetup.setUp(binaryMessenger: messenger, api: SystemTones())
+        ContactsSetup.setUp(binaryMessenger: messenger, api: ContactImporter(logger: logger))
+        MiddlewareRegistrarSetup.setUp(binaryMessenger: messenger, api: middleware)
+        nativeToFlutter = NativeToFlutter(binaryMessenger: messenger)
+        NativeClipboardSetup.setUp(binaryMessenger: messenger, api: NativeClipboardApi())
+    }
+
     /// Handles receiving call starts from outside the application (e.g. contacts)
-    override func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
-        if let handle = userActivity.startCallHandle {
-            let number = formatPhoneNumber(handle)
-            nativeToFlutter?.launchDialerAndPopulateNumber(number: number, completion: { _ in })
-        }
-        
-        return true
+    func handleStartCall(_ userActivity: NSUserActivity) {
+        guard let handle = userActivity.startCallHandle else { return }
+
+        let number = formatPhoneNumber(handle)
+        nativeToFlutter?.launchDialerAndPopulateNumber(number: number, completion: { _ in })
     }
     
     override func application(_ application: UIApplication,
@@ -101,6 +104,15 @@ import UserNotifications
                 didFailToRegisterForRemoteNotificationsWithError
                     error: Error) {
         logger.writeLog("Failed to register for remote notifications: \(error).")
+    }
+}
+
+/// With the scene lifecycle, iOS delivers user activities to the scene delegate, never to the app
+/// delegate.
+class SceneDelegate: FlutterSceneDelegate {
+    override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        super.scene(scene, continue: userActivity)
+        (UIApplication.shared.delegate as? AppDelegate)?.handleStartCall(userActivity)
     }
 }
 
