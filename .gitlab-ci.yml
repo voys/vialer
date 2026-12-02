@@ -86,12 +86,10 @@ check-brand-urls:
     - dart ./utils/ci/gitlab/bin/check_brand_urls.dart
 
 .ci-utils:
-  variables:
-    CI_UTILS_REF: v1.1.0
   before_script:
     - dart pub global activate --source git
       "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.wearespindle.com/mobile/utils/ci-utils.git"
-      --git-ref "$CI_UTILS_REF"
+      --git-ref main
 
 run-tests:
   extends: .flutter-codegen
