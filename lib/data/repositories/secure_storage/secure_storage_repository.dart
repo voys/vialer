@@ -74,10 +74,18 @@ class SecureStorageRepository {
     };
     if (changed.isEmpty) return;
 
+    final previous = (apiToken: _apiToken, sipPassword: _sipPassword);
     _apiToken = apiToken ?? _apiToken;
     _sipPassword = sipPassword ?? _sipPassword;
 
-    await _storage.writeMany(changed);
+    try {
+      await _storage.writeMany(changed);
+    } on Object {
+      // Not stored after all, so the next write tries again.
+      _apiToken = previous.apiToken;
+      _sipPassword = previous.sipPassword;
+      rethrow;
+    }
   }
 
   Future<void> clear() async {

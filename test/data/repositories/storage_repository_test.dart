@@ -145,6 +145,20 @@ void main() {
     expect(jsonEncode(storage.user), jsonEncode(testUser));
   });
 
+  test('Tries storing credentials again after a failed attempt', () async {
+    final storage = await createStorage();
+    when(api.writeMany(any)).thenThrow(PlatformException(code: 'keystore'));
+
+    storage.user = testUser;
+    await pumpEventQueue();
+    storage.user = testUser;
+    await pumpEventQueue();
+
+    verify(api.writeMany(testCredentials)).called(2);
+    expect(storedUserJson()['token'], testApiToken);
+    expect(jsonEncode(storage.user), jsonEncode(testUser));
+  });
+
   test(
     'Reloading picks up credentials that could not be read before',
     () async {
