@@ -439,6 +439,28 @@ workflows:
       - emulator_wtf_results/**
       - flutter_build_apk.log
 
+  # Run via `.gitlab-ci.yml`
+  run-all-integration-tests:
+    name: Run All Integration Tests (iOS Simulator and emulator.wtf)
+    <<: *integration_tests_workflow
+    # Both suites run one after the other, so allow the most Codemagic permits.
+    max_build_duration: 120
+    scripts:
+      - *prepare_environment_file
+      - *configure_font_awesome_gitlab_access
+      - *configure_firebase_for_android
+      - *run_code_generators
+      - *install_native_dependencies
+      - *validate_test_environment
+      - *prepare_environment_for_integration_testing
+      - *run_integration_tests_ios
+      - *configure_and_run_baresip
+      - *run_integration_tests_on_emulator_wtf
+    artifacts:
+      - flutter_drive.log
+      - emulator_wtf_results/**
+      - flutter_build_apk.log
+
   staging:
     name: Staging
     <<: *main_workflow
