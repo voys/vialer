@@ -37,9 +37,9 @@ format:
   script:
     - dart format . --set-exit-if-changed
 
-analyze:
+# Generates the git-ignored code that analysis and tests need.
+.flutter-codegen:
   extends: .flutter
-  stage: static analysis
   before_script:
     - !reference [ .flutter, before_script ]
     - bash utils/ci/codemagic/bin/configure_font_awesome_gitlab_access.sh
@@ -54,6 +54,10 @@ analyze:
     - bash utils/bin/pigeon.sh
     - dart run build_runner build --delete-conflicting-outputs
     - touch .env
+
+analyze:
+  extends: .flutter-codegen
+  stage: static analysis
   script:
     - dart analyze . --fatal-infos --fatal-warnings
 
@@ -81,23 +85,32 @@ check-brand-urls:
   script:
     - dart ./utils/ci/gitlab/bin/check_brand_urls.dart
 
-build & test:
-  image: dart:latest
+run-tests:
+  extends: .flutter-codegen
   stage: build and test
-  rules:
-    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "detached"'
-      variables:
-        CODEMAGIC_WORKFLOW: "gitlab-ci-merge-request"
-    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merged_result"'
-      variables:
-        CODEMAGIC_WORKFLOW: "gitlab-ci-merge-request"
-    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
-      variables:
-        CODEMAGIC_WORKFLOW: "gitlab-ci-merge-train"
+  script:
+    - dart pub global activate junitreport
+    - flutter test --file-reporter="json:test-results.json"
+  after_script:
+    - cat test-results.json | dart pub global run junitreport:tojunit --output report.xml
   artifacts:
     when: always
     reports:
-      junit: "test_results/**/test_result_*.xml"
+      junit: report.xml
+
+# Building is slow, so it only happens on request.
+build-app:
+  image: dart:latest
+  stage: build and test
+  needs: []
+  rules:
+    - when: manual
+      allow_failure: true
+  variables:
+    CODEMAGIC_WORKFLOW: "build-app"
+  artifacts:
+    when: always
+    reports:
       annotations: utils/ci/gitlab/annotations.json
   before_script:
     # Prepare SSH
@@ -123,6 +136,7 @@ build & test:
   needs: []
   rules:
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
+      when: never
     - if: $CI_PIPELINE_SOURCE =~ /^(merge_request_event|push|web)$/
       when: manual
       allow_failure: true
@@ -145,6 +159,16 @@ integration-tests-android:
   timeout: 2h
   variables:
     CODEMAGIC_WORKFLOW: "run-android-integration-tests"
+
+# The merge train runs both suites in a single Codemagic build, so it only has
+# to wait for one build.
+integration-tests:
+  extends: .integration-test-codemagic
+  timeout: 2h 30m
+  rules:
+    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
+  variables:
+    CODEMAGIC_WORKFLOW: "run-all-integration-tests"
 
 integration-tests-android-nightly:
   extends: integration-tests-android
