@@ -28,6 +28,9 @@ final class PushConnection {
     private static final Pattern CONNECTED = Pattern.compile(
             "^\\s*(\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\.\\d+ net=\\d+: Connected$",
             Pattern.MULTILINE);
+    // Older Play services (e.g. API 26) never append to the log above, so also accept a rise in
+    // the "connects=" counter.
+    private static final Pattern CONNECTS = Pattern.compile("\\bconnects=(\\d+)");
     private static final long TIMEOUT_MILLIS = 3 * 60 * 1000;
     private static final long POLL_INTERVAL_MILLIS = 5 * 1000;
 
@@ -35,6 +38,7 @@ final class PushConnection {
 
     /** Drops the network so Play services reconnects, and waits until it has. */
     static void reconnect() throws IOException, InterruptedException {
+        int connectsBefore = connects(shell(STATE_COMMAND));
         shell("svc wifi disable");
         Thread.sleep(POLL_INTERVAL_MILLIS);
         shell("svc wifi enable");
@@ -44,7 +48,7 @@ final class PushConnection {
         String state = "";
         while (SystemClock.uptimeMillis() < deadline) {
             state = shell(STATE_COMMAND);
-            if (connectedSince(state, reenabledAt)) {
+            if (connectedSince(state, reenabledAt) || connects(state) > connectsBefore) {
                 return;
             }
             Thread.sleep(POLL_INTERVAL_MILLIS);
@@ -63,6 +67,11 @@ final class PushConnection {
             }
         }
         return false;
+    }
+
+    private static int connects(String state) {
+        Matcher connects = CONNECTS.matcher(state);
+        return connects.find() ? Integer.parseInt(connects.group(1)) : -1;
     }
 
     private static String shell(String command) throws IOException {
