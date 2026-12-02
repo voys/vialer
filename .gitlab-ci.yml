@@ -85,6 +85,14 @@ check-brand-urls:
   script:
     - dart ./utils/ci/gitlab/bin/check_brand_urls.dart
 
+.ci-utils:
+  variables:
+    CI_UTILS_REF: v1.1.0
+  before_script:
+    - dart pub global activate --source git
+      "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.wearespindle.com/mobile/utils/ci-utils.git"
+      --git-ref "$CI_UTILS_REF"
+
 run-tests:
   extends: .flutter-codegen
   stage: build and test
@@ -100,6 +108,7 @@ run-tests:
 
 # Building is slow, so it only happens on request.
 build-app:
+  extends: .ci-utils
   image: dart:latest
   stage: build and test
   needs: []
@@ -121,16 +130,18 @@ build-app:
     - chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
+    - !reference [.ci-utils, before_script]
     - cd ./utils/ci/gitlab
     - dart pub get
   script:
     - dart ./bin/remove_build_url.dart
-    - dart ./bin/build_via_codemagic.dart
+    - dart pub global run ci_utils:build_via_codemagic
   after_script:
     # after_script starts in a fresh shell at the project root.
-    - cd ./utils/ci/gitlab && dart ./bin/cancel_codemagic_build.dart
+    - cd ./utils/ci/gitlab && dart pub global run ci_utils:cancel_codemagic_build
 
 .integration-test-codemagic:
+  extends: .ci-utils
   image: dart:latest
   stage: integration tests
   needs: []
@@ -141,9 +152,9 @@ build-app:
       when: manual
       allow_failure: true
   script:
-    - dart ./utils/ci/gitlab/bin/build_via_codemagic.dart
+    - dart pub global run ci_utils:build_via_codemagic
   after_script:
-    - dart ./utils/ci/gitlab/bin/cancel_codemagic_build.dart
+    - dart pub global run ci_utils:cancel_codemagic_build
   artifacts:
     when: always
     reports:
