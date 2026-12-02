@@ -368,7 +368,7 @@ workflows:
     triggering:
       events: [ ]
 
-  # Run automatically via `.gitlab-ci.yml`
+  # Run manually via `.gitlab-ci.yml`
   gitlab-ci-merge-request:
     name: Gitlab CI Merge Request
     <<: *main_workflow

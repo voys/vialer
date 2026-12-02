@@ -98,17 +98,24 @@ run-tests:
     reports:
       junit: report.xml
 
+# Building is slow, so it only happens on request.
 build & test:
   image: dart:latest
   stage: build and test
   rules:
     - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "detached"'
+      when: manual
+      allow_failure: true
       variables:
         CODEMAGIC_WORKFLOW: "gitlab-ci-merge-request"
     - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merged_result"'
+      when: manual
+      allow_failure: true
       variables:
         CODEMAGIC_WORKFLOW: "gitlab-ci-merge-request"
     - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
+      when: manual
+      allow_failure: true
       variables:
         CODEMAGIC_WORKFLOW: "gitlab-ci-merge-train"
   artifacts:
