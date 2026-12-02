@@ -1,4 +1,5 @@
 import flutter_phone_lib
+import shared_secure_storage
 import PushKit
 import Alamofire
 
@@ -7,7 +8,7 @@ public class Middleware: NSObject, NativeMiddleware, MiddlewareRegistrar {
     private let segment: Segment
 
     private let flutterSharedPreferences = FlutterSharedPreferences()
-
+    private let secureStorage = SharedSecureStorage.shared
     public var baseUrl: String {
         get {
             // The hardcoded callwaker URL, picking the environment based on the
@@ -35,7 +36,11 @@ public class Middleware: NSObject, NativeMiddleware, MiddlewareRegistrar {
     private var middlewareCredentials: MiddlewareCredentials {
         get {
             MiddlewareCredentials(
-                loginToken: flutterSharedPreferences.systemUser?["token"] as? String ?? "",
+                // Versions up to 7.75.0 stored the token in the user, it's moved once Flutter
+                // starts. Remove the fallback once almost all users have upgraded from 7.75.0.
+                loginToken: (try? secureStorage.read(secureStorageApiTokenKey))
+                    ?? flutterSharedPreferences.systemUser?["token"] as? String
+                    ?? "",
                 sipUserId: (flutterSharedPreferences.systemUser?["voip"] as? [String : Any])?["appaccount_account_id"] as? String ?? ""
             )
         }
@@ -75,6 +80,11 @@ public class Middleware: NSObject, NativeMiddleware, MiddlewareRegistrar {
 
         guard let appAccountId = Int(middlewareCredentials.sipUserId) else {
             logger.writeLog("Registration cancelled: sipUserId is not a number")
+            return
+        }
+
+        guard !middlewareCredentials.loginToken.isEmpty else {
+            logger.writeLog("Registration cancelled: there is no API token")
             return
         }
 
@@ -174,6 +184,11 @@ public class Middleware: NSObject, NativeMiddleware, MiddlewareRegistrar {
         guard let installationId = flutterSharedPreferences.installationId,
               let registrationToken = flutterSharedPreferences.middlewareRegistrationToken else {
             logger.writeLog("Skipping unregister: no active registration")
+            return
+        }
+
+        guard !middlewareCredentials.loginToken.isEmpty else {
+            logger.writeLog("Skipping unregister: there is no API token")
             return
         }
 

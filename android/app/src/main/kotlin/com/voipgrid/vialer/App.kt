@@ -2,7 +2,9 @@ package com.voipgrid.vialer
 
 import com.voipgrid.vialer.logging.Logger
 import io.flutter.app.FlutterApplication
+import org.openvoipalliance.flutterphonelib.PhoneLibLogLevel.WARNING
 import org.openvoipalliance.flutterphonelib.startPhoneLib
+import co.voys.sharedsecurestorage.SharedSecureStorage
 
 class App : FlutterApplication() {
 
@@ -11,10 +13,15 @@ class App : FlutterApplication() {
         prefs = FlutterSharedPreferences(this)
         logger = Logger(this, prefs)
         segment = Segment(this, logger, prefs)
+        SharedSecureStorage.onError = { message, error ->
+            logger.writeLog("SECURE-STORAGE: $message: $error", WARNING)
+        }
+        secureStorage = SharedSecureStorage.getInstance(this)
         middleware = Middleware(
             this,
             logger,
             prefs,
+            secureStorage,
             segment,
         )
 
@@ -50,5 +57,6 @@ class App : FlutterApplication() {
         lateinit var middleware: Middleware
         lateinit var segment: Segment
         lateinit var prefs: FlutterSharedPreferences
+        lateinit var secureStorage: SharedSecureStorage
     }
 }

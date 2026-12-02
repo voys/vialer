@@ -68,18 +68,28 @@ class AutomaticRetry with Loggable {
     Completer<dynamic> completer, {
     required bool runImmediately,
   }) {
+    // Counted rather than checking for active timers, because overdue timers
+    // can all start before any of their tasks finishes.
+    var attemptsLeft = schedule.length;
+
     for (final duration in schedule) {
       final timer = Timer(duration, () async {
-        final output = await task();
-        if (output.result == AutomaticRetryTaskResult.success) {
+        AutomaticRetryTaskOutput<dynamic>? output;
+        try {
+          output = await task();
+        } on Object catch (e) {
+          // Counts as a failed attempt, otherwise the run never ends.
+          logger.warning('AutomaticRetryTask [$name] attempt failed: $e');
+        }
+        attemptsLeft--;
+        if (completer.isCompleted) return;
+
+        if (output?.result == AutomaticRetryTaskResult.success) {
           _timers.cancelAll();
-          return completer.complete(output.data as T);
-        } else {
-          if (!_timers.hasAnyActive) {
-            completer.completeError(AutomaticRetryMaximumAttemptsReached());
-            _logTaskAsFailed(runImmediately: runImmediately);
-            return;
-          }
+          completer.complete(output!.data as T);
+        } else if (attemptsLeft == 0) {
+          completer.completeError(AutomaticRetryMaximumAttemptsReached());
+          _logTaskAsFailed(runImmediately: runImmediately);
         }
       });
 
@@ -103,8 +113,6 @@ extension on List<Timer> {
     forEach((timer) => timer.cancel());
     clear();
   }
-
-  bool get hasAnyActive => where((timer) => timer.isActive).isNotEmpty;
 }
 
 /// Indicates that the retry task has reached the maximum number of attempts
