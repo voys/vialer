@@ -85,6 +85,12 @@ check-brand-urls:
   script:
     - dart ./utils/ci/gitlab/bin/check_brand_urls.dart
 
+.ci-utils:
+  before_script:
+    - dart pub global activate --source git
+      "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.wearespindle.com/mobile/utils/ci-utils.git"
+      --git-ref main
+
 run-tests:
   extends: .flutter-codegen
   stage: build and test
@@ -100,6 +106,7 @@ run-tests:
 
 # Building is slow, so it only happens on request.
 build-app:
+  extends: .ci-utils
   image: dart:latest
   stage: build and test
   needs: []
@@ -121,29 +128,34 @@ build-app:
     - chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
+    - !reference [.ci-utils, before_script]
     - cd ./utils/ci/gitlab
     - dart pub get
   script:
     - dart ./bin/remove_build_url.dart
-    - dart ./bin/build_via_codemagic.dart
+    - dart pub global run ci_utils:build_via_codemagic
   after_script:
-    # after_script starts in a fresh shell at the project root.
-    - cd ./utils/ci/gitlab && dart ./bin/cancel_codemagic_build.dart
+    # after_script starts in a fresh container at the project root, so ci-utils
+    # has to be activated again.
+    - !reference [.ci-utils, before_script]
+    - cd ./utils/ci/gitlab && dart pub global run ci_utils:cancel_codemagic_build
 
 .integration-test-codemagic:
+  extends: .ci-utils
   image: dart:latest
   stage: integration tests
   needs: []
   rules:
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
-      when: never
     - if: $CI_PIPELINE_SOURCE =~ /^(merge_request_event|push|web)$/
       when: manual
       allow_failure: true
   script:
-    - dart ./utils/ci/gitlab/bin/build_via_codemagic.dart
+    - dart pub global run ci_utils:build_via_codemagic
   after_script:
-    - dart ./utils/ci/gitlab/bin/cancel_codemagic_build.dart
+    # after_script starts in a fresh container, so ci-utils has to be activated again.
+    - !reference [.ci-utils, before_script]
+    - dart pub global run ci_utils:cancel_codemagic_build
   artifacts:
     when: always
     reports:
@@ -159,16 +171,6 @@ integration-tests-android:
   timeout: 2h
   variables:
     CODEMAGIC_WORKFLOW: "run-android-integration-tests"
-
-# The merge train runs both suites in a single Codemagic build, so it only has
-# to wait for one build.
-integration-tests:
-  extends: .integration-test-codemagic
-  timeout: 2h 30m
-  rules:
-    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
-  variables:
-    CODEMAGIC_WORKFLOW: "run-all-integration-tests"
 
 integration-tests-android-nightly:
   extends: integration-tests-android
