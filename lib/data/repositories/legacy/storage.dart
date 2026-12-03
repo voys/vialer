@@ -359,6 +359,14 @@ class StorageRepository {
   set hasCompletedOnboarding(bool value) =>
       unawaited(_preferences.setBool(_hasCompletedOnboarding, value));
 
+  static const _hasCompletedContactsSurvey = 'has_completed_contacts_survey';
+
+  bool get hasCompletedContactsSurvey =>
+      _preferences.getBool(_hasCompletedContactsSurvey) ?? false;
+
+  set hasCompletedContactsSurvey(bool value) =>
+      unawaited(_preferences.setBool(_hasCompletedContactsSurvey, value));
+
   static const _currentColltactTabKey = 'current_colltact_tab';
 
   ColltactTab? get currentColltactTab {

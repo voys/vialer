@@ -28,6 +28,7 @@ import 'colltacts/controllers/contacts/cubit.dart';
 import 'colltacts/controllers/cubit.dart';
 import 'colltacts/controllers/shared_contacts/cubit.dart';
 import 'colltacts/pages/colltacts_page.dart';
+import 'contacts_survey/contacts_survey.dart';
 import 'dialer/dialer_page.dart';
 import 'recent/recent_calls_page.dart';
 import 'settings/pages/settings.dart';
@@ -137,6 +138,7 @@ class MainPageState extends ConsumerState<MainPage> {
       child: MultiWidgetParent(
         [
           (child) => SurveyTriggerer(child: child),
+          (child) => ContactsSurveyTriggerer(child: child),
           (child) => AppUpdateChecker.create(child: child),
           (child) => BlocProvider<SettingsCubit>(
             create: (_) => SettingsCubit(),
