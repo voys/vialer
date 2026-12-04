@@ -1,8 +1,21 @@
 set -e # Ensures the script exits if any commands fail to execute
 
 xcrun simctl shutdown all
-latestRuntime="$(xcrun simctl list runtimes | grep -o -E 'iOS [0-9.]*' | sort -r | head -n1 | tr -d '[:space:]')"
-testDevice=$(xcrun simctl create integration-test-simulator com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$latestRuntime")
+# The device type comes from the runtime itself, since a new runtime on the build image
+# can drop older iPhones and a hard-coded one then fails with "Incompatible device".
+latestRuntime=$(xcrun simctl list runtimes --json | jq -c '
+    [.runtimes[] | select(.platform == "iOS" and .isAvailable)]
+    | sort_by(.version | split(".") | map(tonumber))
+    | last')
+runtimeId=$(jq -r '.identifier' <<< "$latestRuntime")
+deviceType=$(jq -r '
+    [.supportedDeviceTypes[] | select(.productFamily == "iPhone") | .identifier] as $iPhones
+    | ([$iPhones[] | select(test("iPhone-[0-9]+-Pro$"))]
+        | sort_by(capture("iPhone-(?<n>[0-9]+)").n | tonumber)
+        | last)
+    // ($iPhones | last)' <<< "$latestRuntime")
+echo "📱 Creating a $deviceType simulator on $runtimeId"
+testDevice=$(xcrun simctl create integration-test-simulator "$deviceType" "$runtimeId")
 
 
 xcrun simctl bootstatus "$testDevice" -b &
