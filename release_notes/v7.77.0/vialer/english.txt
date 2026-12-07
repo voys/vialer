@@ -1,0 +1,2 @@
+- Android: The proximity sensor will no longer turn the screen off during a call while you were using another app
+- Upgraded Linphone to the latest available version to resolve a number of issues
