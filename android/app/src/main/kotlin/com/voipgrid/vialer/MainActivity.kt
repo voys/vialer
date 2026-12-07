@@ -142,7 +142,7 @@ class MainActivity : FlutterActivity(), CallScreenBehavior {
         }
 
         // We will make sure the incoming call screen has also finished
-        sendBroadcast(Intent(INCOMING_CALL_CANCEL_INTENT))
+        sendBroadcast(Intent(INCOMING_CALL_CANCEL_INTENT).setPackage(packageName))
     }
 
     protected override fun onNewIntent(intent: Intent) {
