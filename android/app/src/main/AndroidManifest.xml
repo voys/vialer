@@ -61,7 +61,7 @@
             android:name=".IncomingCallActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/main_call_incoming_subtitle"
             android:launchMode="singleTask"
             android:noHistory="true"
