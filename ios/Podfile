@@ -33,7 +33,7 @@ target 'Runner' do
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 
-  source 'https://github.com/CocoaPods/Specs.git'
+  source 'https://cdn.cocoapods.org/'
 
   pod 'le', :git => 'https://github.com/LogentriesCommunity/le_ios.git'
   pod 'Alamofire', '~> 5.4'
