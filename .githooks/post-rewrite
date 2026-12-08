@@ -1,6 +1,0 @@
-#!/usr/bin/env sh
-
-if [[ "$1" == "rebase" ]]; then
-    dart utils/githooks/check.dart g --generate-on-error # Re(g)enerate files if analysis errors arise.
-fi
-
