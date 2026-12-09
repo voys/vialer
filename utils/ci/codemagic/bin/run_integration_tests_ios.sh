@@ -8,12 +8,18 @@ latestRuntime=$(xcrun simctl list runtimes --json | jq -c '
     | sort_by(.version | split(".") | map(tonumber))
     | last')
 runtimeId=$(jq -r '.identifier' <<< "$latestRuntime")
+# Only a regular-sized Pro: falling back to any iPhone once picked the iPhone Duo, whose
+# short screen breaks layouts the tests rely on.
 deviceType=$(jq -r '
-    [.supportedDeviceTypes[] | select(.productFamily == "iPhone") | .identifier] as $iPhones
-    | ([$iPhones[] | select(test("iPhone-[0-9]+-Pro$"))]
-        | sort_by(capture("iPhone-(?<n>[0-9]+)").n | tonumber)
-        | last)
-    // ($iPhones | last)' <<< "$latestRuntime")
+    [.supportedDeviceTypes[] | select(.productFamily == "iPhone") | .identifier
+        | select(test("iPhone-([0-9]+-)?Pro$"))]
+    | sort_by(capture("iPhone-(?<n>[0-9]*)").n | tonumber? // 0)
+    | last // empty' <<< "$latestRuntime")
+if [ -z "$deviceType" ]; then
+    echo "🚨 $runtimeId offers no iPhone Pro simulator, only:"
+    jq -r '.supportedDeviceTypes[] | select(.productFamily == "iPhone") | .identifier' <<< "$latestRuntime"
+    exit 1
+fi
 echo "📱 Creating a $deviceType simulator on $runtimeId"
 testDevice=$(xcrun simctl create integration-test-simulator "$deviceType" "$runtimeId")
 
