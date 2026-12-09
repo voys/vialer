@@ -10,10 +10,12 @@ iosRuntimes=$(xcrun simctl list runtimes --json | jq -c '
     [.runtimes[] | select(.platform == "iOS" and .isAvailable)
         | {identifier, version, iPhones: [.supportedDeviceTypes[]
             | select(.productFamily == "iPhone") | .identifier]}]')
-selection=$(jq -c '
+# The iOS 27.2 runtime's first boot fails its data migration on the Codemagic image,
+# so 27.0 is preferred while the image still has it.
+selection=$(jq -c --arg preferred "27.0" '
     [.[] | .pros = [.iPhones[] | select(test("iPhone-([0-9]+-)?Pro$"))]
         | select(.pros | length > 0)]
-    | sort_by(.version | split(".") | map(tonumber))
+    | sort_by([.version == $preferred, (.version | split(".") | map(tonumber))])
     | last // empty
     | {runtimeId: .identifier,
         deviceType: (.pros | sort_by(capture("iPhone-(?<n>[0-9]*)").n | tonumber? // 0) | last)}' \
