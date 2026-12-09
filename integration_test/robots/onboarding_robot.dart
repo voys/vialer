@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -226,20 +227,29 @@ class OnboardingRobot extends IntegrationTestRobot {
 
   /// Logging out lives on the user's own settings page.
   Future<void> logout() async {
+    // On iOS the keyboard opened by entering text during onboarding can still
+    // be showing. It squeezes the settings list, pushing the user tile out of
+    // view, and it hides the logout button.
+    await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+    await tester.pumpAndSettle();
+
     await tester.navigateToSettingsTab();
 
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is SubPageLinkTile &&
-            widget.icon == FontAwesomeIcons.circleUser,
-      ),
+    final userTile = find.byWidgetPredicate(
+      (widget) =>
+          widget is SubPageLinkTile &&
+          widget.icon == FontAwesomeIcons.circleUser,
     );
+    await tester.ensureVisible(userTile);
+    await tester.pumpAndSettle();
+    await tester.tap(userTile);
     await tester.pumpAndSettle();
 
     final logoutButton = find.text(tester.msg.main.settings.buttons.logout);
-    await tester.ensureVisible(logoutButton);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilFound(
+      logoutButton.hitTestable(),
+      reason: 'The logout button should show once the keyboard is hidden',
+    );
     await tester.tap(logoutButton);
 
     await tester.pumpUntilFound(
