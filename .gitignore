@@ -89,3 +89,5 @@ devtools_options.yaml
 emulator_wtf_results/
 flutter_build_apk.log
 .secrets/
+/screenshots/output/
+/screenshots/screenshots.zip

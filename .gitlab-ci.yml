@@ -177,6 +177,14 @@ integration-tests-android:
   variables:
     CODEMAGIC_WORKFLOW: "run-android-integration-tests"
 
+# Renders the store screenshots on a Mac, as the iOS ones need its San
+# Francisco font. They're a Codemagic artefact, linked in the job's sidebar.
+screenshots:
+  extends: .integration-test-codemagic
+  stage: build and test
+  variables:
+    CODEMAGIC_WORKFLOW: "generate-screenshots"
+
 integration-tests-android-nightly:
   extends: integration-tests-android
   variables:
