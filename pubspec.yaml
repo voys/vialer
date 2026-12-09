@@ -127,6 +127,7 @@ dev_dependencies:
     path: vialer_generators
 
   args: any
+  device_frame: ^1.4.0
 dependency_overrides:
   build: ^4.0.3
 

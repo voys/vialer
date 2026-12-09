@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# Renders the App Store and Play Store screenshots with invented data, into
+# screenshots/output/<brand>/<language>/<set>/.
+#
+#   utils/bin/screenshots                    every brand, platform and language
+#   utils/bin/screenshots --brand=voys       one brand
+#   utils/bin/screenshots --platform=ios     only the iOS or Android sets
+#   utils/bin/screenshots --language=en,nl   only these languages
+#
+# The options can be combined. It needs macOS, as the iOS sets are set in San
+# Francisco, which only macOS ships. See screenshots/README.md.
+
+set -e
+
+cd "$(dirname "$0")/../.."
+
+BRANDS="vialer voys verbonden annabel"
+PLATFORMS="ios android"
+LANGUAGES=""
+
+for argument in "$@"; do
+    case $argument in
+        --brand=*) BRANDS="${argument#*=}" ;;
+        --platform=*) PLATFORMS="${argument#*=}" ;;
+        --language=*) LANGUAGES="${argument#*=}" ;;
+        *)
+            echo "🚨 Unknown option: $argument"
+            exit 1
+            ;;
+    esac
+done
+
+if [ -x .fvm/flutter_sdk/bin/flutter ]; then
+    FLUTTER=.fvm/flutter_sdk/bin/flutter
+else
+    FLUTTER=flutter
+fi
+
+# Everything is rendered afresh, so nothing from an earlier run with other
+# options ends up in the zip.
+rm -rf screenshots/output screenshots/screenshots.zip
+
+for brand in $BRANDS; do
+    if [ ! -f "brands/$brand.json" ]; then
+        echo "🚨 Unknown brand: $brand (brands/$brand.json does not exist)"
+        exit 1
+    fi
+
+    # The app builds its theme once for the platform it starts on, so each
+    # platform is a run of its own.
+    for platform in $PLATFORMS; do
+        echo "📸 $brand on $platform"
+        $FLUTTER test screenshots/export_screenshots.dart \
+            --dart-define-from-file="brands/$brand.json" \
+            --dart-define=PLATFORM="$platform" \
+            --dart-define=LANGUAGES="$LANGUAGES"
+    done
+done
+
+(cd screenshots/output && zip -qr ../screenshots.zip .)
+
+echo
+find "$PWD/screenshots/output" -mindepth 2 -maxdepth 2 -type d | sort
+echo
+echo "────────────────────────────────────────────────────────────"
+echo
+echo "📁 $PWD/screenshots/output"
+echo "🗜️  $PWD/screenshots/screenshots.zip"
