@@ -3,23 +3,28 @@ set -e # Ensures the script exits if any commands fail to execute
 xcrun simctl shutdown all
 # The device type comes from the runtime itself, since a new runtime on the build image
 # can drop older iPhones and a hard-coded one then fails with "Incompatible device".
-latestRuntime=$(xcrun simctl list runtimes --json | jq -c '
-    [.runtimes[] | select(.platform == "iOS" and .isAvailable)]
-    | sort_by(.version | split(".") | map(tonumber))
-    | last')
-runtimeId=$(jq -r '.identifier' <<< "$latestRuntime")
 # Only a regular-sized Pro: falling back to any iPhone once picked the iPhone Duo, whose
-# short screen breaks layouts the tests rely on.
-deviceType=$(jq -r '
-    [.supportedDeviceTypes[] | select(.productFamily == "iPhone") | .identifier
-        | select(test("iPhone-([0-9]+-)?Pro$"))]
-    | sort_by(capture("iPhone-(?<n>[0-9]*)").n | tonumber? // 0)
-    | last // empty' <<< "$latestRuntime")
-if [ -z "$deviceType" ]; then
-    echo "🚨 $runtimeId offers no iPhone Pro simulator, only:"
-    jq -r '.supportedDeviceTypes[] | select(.productFamily == "iPhone") | .identifier' <<< "$latestRuntime"
+# short screen breaks layouts the tests rely on. A new device can also ship its own runtime
+# that supports only that device, so the newest runtime offering a Pro wins, not the newest.
+iosRuntimes=$(xcrun simctl list runtimes --json | jq -c '
+    [.runtimes[] | select(.platform == "iOS" and .isAvailable)
+        | {identifier, version, iPhones: [.supportedDeviceTypes[]
+            | select(.productFamily == "iPhone") | .identifier]}]')
+selection=$(jq -c '
+    [.[] | .pros = [.iPhones[] | select(test("iPhone-([0-9]+-)?Pro$"))]
+        | select(.pros | length > 0)]
+    | sort_by(.version | split(".") | map(tonumber))
+    | last // empty
+    | {runtimeId: .identifier,
+        deviceType: (.pros | sort_by(capture("iPhone-(?<n>[0-9]*)").n | tonumber? // 0) | last)}' \
+    <<< "$iosRuntimes")
+if [ -z "$selection" ]; then
+    echo "🚨 No iOS runtime offers an iPhone Pro simulator, only:"
+    jq -r '.[] | "\(.identifier): \(.iPhones | join(", "))"' <<< "$iosRuntimes"
     exit 1
 fi
+runtimeId=$(jq -r '.runtimeId' <<< "$selection")
+deviceType=$(jq -r '.deviceType' <<< "$selection")
 echo "📱 Creating a $deviceType simulator on $runtimeId"
 testDevice=$(xcrun simctl create integration-test-simulator "$deviceType" "$runtimeId")
 
