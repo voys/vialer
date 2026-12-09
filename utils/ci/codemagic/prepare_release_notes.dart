@@ -9,11 +9,13 @@ import 'package:yaml_edit/yaml_edit.dart';
 /// A mapping between the supported language and the language codes used by the
 /// app/play store. e.g. dutch.txt will produce nl_NL.txt and nl.txt
 ///
-/// Only files in the release notes directory matching the keys in this map
-/// will be used. Any other file will be ignored.
+/// Every file in this map must exist in the release notes directory, any other
+/// file will be ignored.
 const localizationMap = {
   'english.txt': [
     'en-US',
+  ],
+  'dutch.txt': [
     'nl-NL',
     'nl',
   ],
@@ -25,8 +27,8 @@ const messagesLocalizationMap = {
     'messages.i18n',
     'messages_de.i18n',
     'messages_fr.i18n',
-    'messages_nl.i18n',
   ],
+  'dutch.txt': ['messages_nl.i18n'],
 };
 
 /// The path to where the messages.yaml files are stored.
@@ -77,22 +79,23 @@ Future<void> main(List<String> args) async {
     brand: brand,
   );
 
-  final files = await directory
-      .list()
-      .where((file) => localizationMap.keys.contains(basename(file.path)))
-      .toList();
+  final files = [
+    for (final fileName in localizationMap.keys)
+      File(join(directory.path, fileName)),
+  ];
 
-  if (files.isEmpty) {
-    throw Exception('There are no files in the release notes directory');
+  for (final file in files) {
+    if (!await file.exists()) {
+      throw Exception(
+        'Unable to find ${file.path}, every release requires: '
+        '${localizationMap.keys.join(', ')}',
+      );
+    }
   }
 
   for (final file in files) {
-    if (file is File) {
-      await generateReleaseNotesForCodemagic(file);
-      await updateMessagesFilesWithLatestReleaseNotes(file);
-    } else {
-      throw Exception('${file.path} is not a file and should not be here.');
-    }
+    await generateReleaseNotesForCodemagic(file);
+    await updateMessagesFilesWithLatestReleaseNotes(file);
   }
 
   await buildMessageFiles();
