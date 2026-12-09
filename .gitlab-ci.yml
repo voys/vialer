@@ -163,6 +163,11 @@ build-app:
 
 integration-tests-ios:
   extends: .integration-test-codemagic
+  # Temporarily manual on the merge train too, until the iOS simulator setup on Codemagic is stable again.
+  rules:
+    - if: $CI_PIPELINE_SOURCE =~ /^(merge_request_event|push|web)$/
+      when: manual
+      allow_failure: true
   variables:
     CODEMAGIC_WORKFLOW: "run-integration-tests"
 
