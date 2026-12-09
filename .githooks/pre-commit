@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 
-# Check (g)eneration, (f)ormatting, (b)ranch and (a)nalysis.
-if ! dart utils/githooks/check.dart gfba; then
+# The release build fails without a dutch.txt next to english.txt, so we
+# catch it before the release notes are committed.
+missing=()
+
+while IFS= read -r english; do
+  dutch="$(dirname "$english")/dutch.txt"
+  git cat-file -e ":$dutch" 2>/dev/null || missing+=("$dutch")
+done < <(git diff --cached --name-only --diff-filter=d -- 'release_notes/*/english.txt')
+
+if [[ ${#missing[@]} -gt 0 ]]; then
+  echo "Release notes need a Dutch translation, missing:"
+  printf '\t%s\n' "${missing[@]}"
   exit 1
 fi

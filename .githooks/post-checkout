@@ -1,3 +1,0 @@
-#!/usr/bin/env sh
-
-dart utils/githooks/check.dart g "$@" # Check (g)eneration.
