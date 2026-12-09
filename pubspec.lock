@@ -583,26 +583,26 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_libphonenumber
-      sha256: f3cafc1b9a6f9a70f41417cf11e551f98229b228a1bc37be554df544c4014284
+      sha256: "3164ca32e06d37f349e36967f6a3d26a1ba509b36ed9bf02aa8515b30b9a546f"
       url: "https://pub.dev"
     source: hosted
-    version: "2.7.0"
+    version: "2.8.4"
   flutter_libphonenumber_android:
     dependency: transitive
     description:
       name: flutter_libphonenumber_android
-      sha256: fd83952aacf392005400de5b7ba1e7ac5286fd84afbfbe0bb815bfa99e655044
+      sha256: bc58bf37a0a47e7abb51a42d0183f08e52266429ba8b9fa72fae684503be26bd
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0"
+    version: "2.1.1"
   flutter_libphonenumber_darwin:
     dependency: transitive
     description:
       name: flutter_libphonenumber_darwin
-      sha256: "3379477597c12682ee9cd9ae40589e831ce46ce1c766729cc50e0b4d7dbd8757"
+      sha256: "6b0dd0e3cc558f9d6cc7123bf4fe2df32b2a65fea50a03a459774991ea86df45"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.2.0"
   flutter_libphonenumber_platform_interface:
     dependency: transitive
     description:
