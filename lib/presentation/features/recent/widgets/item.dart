@@ -580,6 +580,11 @@ extension on AppSetting<bool> {
   bool get isEnabled => GetLoggedInUserUseCase()().settings.get(this);
 }
 
+/// Formats the headers' dates instead of the device's locale, for the store
+/// screenshots: under `flutter test` the device's locale is always `en_US`.
+@visibleForTesting
+String? debugRecentCallHeaderLocaleName;
+
 class RecentCallHeader extends StatelessWidget {
   const RecentCallHeader({
     required this.date,
@@ -597,9 +602,10 @@ class RecentCallHeader extends StatelessWidget {
     required DateTime headerDate,
     bool forSemantics = false,
   }) {
+    final localeName = debugRecentCallHeaderLocaleName ?? Platform.localeName;
     final dateFormat = forSemantics
-        ? DateFormat.yMMMMd(Platform.localeName)
-        : DateFormat.yMd(Platform.localeName);
+        ? DateFormat.yMMMMd(localeName)
+        : DateFormat.yMd(localeName);
     final date = dateFormat.format(headerDate);
     final prefix = headerDate.isToday
         ? '${context.msg.main.recent.list.headers.today} - '
