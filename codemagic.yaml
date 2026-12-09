@@ -93,10 +93,9 @@ custom: # Custom properties to make workflows cleaner
       script: . utils/ci/codemagic/bin/create_dependency_tree_files.sh
   config: &config # Default configuration that can be applied to all normal workflows
     max_build_duration: 90
-    instance_type: mac_mini_m2
     environment: &config_environment
       flutter: 3.50.0
-      xcode: 27.0
+      xcode: 27.2
       cocoapods: 1.16.2
     cache:
       cache_paths:
