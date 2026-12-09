@@ -373,6 +373,7 @@ workflows:
   run-integration-tests: &integration_tests_workflow
     name: Run Integration Tests Without Incoming Calls (iOS Simulator)
     <<: *main_workflow
+    instance_type: mac_mini_m4
     environment:
       groups:
         - configuration
