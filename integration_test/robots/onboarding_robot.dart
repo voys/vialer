@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -237,9 +238,14 @@ class OnboardingRobot extends IntegrationTestRobot {
     );
     await tester.pumpAndSettle();
 
+    // The logout button is hidden while the keyboard is up, and on iOS the
+    // keyboard opened by entering text during onboarding can still be showing.
+    await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
     final logoutButton = find.text(tester.msg.main.settings.buttons.logout);
-    await tester.ensureVisible(logoutButton);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilFound(
+      logoutButton.hitTestable(),
+      reason: 'The logout button should show once the keyboard is hidden',
+    );
     await tester.tap(logoutButton);
 
     await tester.pumpUntilFound(
