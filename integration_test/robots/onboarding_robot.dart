@@ -227,20 +227,24 @@ class OnboardingRobot extends IntegrationTestRobot {
 
   /// Logging out lives on the user's own settings page.
   Future<void> logout() async {
-    await tester.navigateToSettingsTab();
-
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is SubPageLinkTile &&
-            widget.icon == FontAwesomeIcons.circleUser,
-      ),
-    );
+    // On iOS the keyboard opened by entering text during onboarding can still
+    // be showing. It squeezes the settings list, pushing the user tile out of
+    // view, and it hides the logout button.
+    await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
     await tester.pumpAndSettle();
 
-    // The logout button is hidden while the keyboard is up, and on iOS the
-    // keyboard opened by entering text during onboarding can still be showing.
-    await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+    await tester.navigateToSettingsTab();
+
+    final userTile = find.byWidgetPredicate(
+      (widget) =>
+          widget is SubPageLinkTile &&
+          widget.icon == FontAwesomeIcons.circleUser,
+    );
+    await tester.ensureVisible(userTile);
+    await tester.pumpAndSettle();
+    await tester.tap(userTile);
+    await tester.pumpAndSettle();
+
     final logoutButton = find.text(tester.msg.main.settings.buttons.logout);
     await tester.pumpUntilFound(
       logoutButton.hitTestable(),
