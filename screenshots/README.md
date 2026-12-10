@@ -8,6 +8,7 @@ utils/bin/screenshots                    # every brand, platform and language
 utils/bin/screenshots --brand=voys       # one brand
 utils/bin/screenshots --platform=ios     # only the iOS or Android sets
 utils/bin/screenshots --language=en,nl   # only these languages
+utils/bin/screenshots --appearance=dark  # light (the default), dark or light,dark
 utils/bin/screenshots --collages-only    # only the collages, in English
 ```
 
@@ -16,6 +17,8 @@ zipped in `screenshots/screenshots.zip`. Each store size comes framed on the
 brand's colour, and as a `raw_` set of the bare screen at the size the store
 expects. Each brand also gets `collage_<brand>_ios.png` and
 `collage_<brand>_android.png`, every bare screen of that platform on one image.
+With `--appearance=dark` they come in dark mode too, in `<set>_dark/` and
+`collage_<brand>_<platform>_dark.png`.
 
 It needs macOS: the iOS sets are set in San Francisco, read from
 `/System/Library/Fonts`, and the Android sets in the Roboto that comes with the

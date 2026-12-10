@@ -20,9 +20,10 @@ import 'src/headless.dart';
 import 'src/screenshot_sets.dart';
 
 /// Writes every screenshot of the brand and platform it is built for, in
-/// every language, to `screenshots/output/<brand>/<language>/<set>/`, and an
-/// overview of all the bare screens to
-/// `screenshots/output/<brand>/collage_<brand>_<platform>.png`.
+/// every language and appearance, to
+/// `screenshots/output/<brand>/<language>/<set>/`, and an overview of all the
+/// bare screens to `screenshots/output/<brand>/collage_<brand>_<platform>.png`.
+/// The dark ones go to `<set>_dark/` and `collage_<brand>_<platform>_dark.png`.
 ///
 /// Run it through `utils/bin/screenshots`, which builds each brand for each
 /// platform in turn. The platform needs a run of its own, because the app
@@ -43,6 +44,11 @@ void main() {
   final languages = _only(
     const String.fromEnvironment('LANGUAGES'),
     VialerLocalizations.locales,
+  );
+  final appearances = _only(
+    const String.fromEnvironment('APPEARANCES'),
+    Brightness.values,
+    by: (brightness) => brightness.name,
   );
 
   setUpAll(() async {
@@ -65,48 +71,56 @@ void main() {
     debugDisableShadows = false;
     debugDefaultTargetPlatformOverride = platform;
     try {
-      for (final set in sets) {
-        await tester.binding.setSurfaceSize(set.size);
+      for (final brightness in appearances) {
+        final suffix = brightness == Brightness.dark ? '_dark' : '';
 
-        for (final language in languages) {
-          // Only clear this set in this language, so rendering one keeps the
-          // others.
-          final folder = Directory('$output/$language/${set.name}');
-          if (folder.existsSync()) folder.deleteSync(recursive: true);
+        for (final set in sets) {
+          await tester.binding.setSurfaceSize(set.size);
 
-          for (final (index, screenshot) in screenshots.indexed) {
-            final image = await _capture(
-              tester,
-              set,
-              screenshot,
-              Locale(language),
-            );
-            await _write(
-              tester,
-              image,
-              into: _file(folder, index, screenshot),
-            );
-            image.dispose();
+          for (final language in languages) {
+            // Only clear this set in this language, so rendering one keeps
+            // the others.
+            final folder = Directory('$output/$language/${set.name}$suffix');
+            if (folder.existsSync()) folder.deleteSync(recursive: true);
+
+            for (final (index, screenshot) in screenshots.indexed) {
+              final image = await _capture(
+                tester,
+                set,
+                screenshot,
+                Locale(language),
+                brightness,
+              );
+              await _write(
+                tester,
+                image,
+                into: _file(folder, index, screenshot),
+              );
+              image.dispose();
+            }
           }
         }
-      }
 
-      final raw = sets.where((set) => !set.framed).firstOrNull;
-      if (raw != null) {
-        await _writeCollage(
-          tester,
-          folder: Directory('$output/${languages.first}/${raw.name}'),
-          cell: raw.size,
-          title:
-              '${GetBrand()().appName} · '
-              '${platform == TargetPlatform.iOS ? 'iOS' : 'Android'}',
-          into: File(
-            // Named after the brand too, to tell them apart outside their
-            // folder, such as among Codemagic's artefacts.
-            '$output/collage_${brand}_'
-            '${const String.fromEnvironment('PLATFORM')}.png',
-          ),
-        );
+        final raw = sets.where((set) => !set.framed).firstOrNull;
+        if (raw != null) {
+          await _writeCollage(
+            tester,
+            folder: Directory('$output/${languages.first}/${raw.name}$suffix'),
+            cell: raw.size,
+            brightness: brightness,
+            title: [
+              GetBrand()().appName,
+              if (platform == TargetPlatform.iOS) 'iOS' else 'Android',
+              if (brightness == Brightness.dark) 'Dark',
+            ].join(' · '),
+            into: File(
+              // Named after the brand too, to tell them apart outside their
+              // folder, such as among Codemagic's artefacts.
+              '$output/collage_${brand}_'
+              '${const String.fromEnvironment('PLATFORM')}$suffix.png',
+            ),
+          );
+        }
       }
     } finally {
       debugDisableShadows = true;
@@ -137,6 +151,7 @@ Future<ui.Image> _capture(
   ScreenshotSet set,
   Screenshot screenshot,
   Locale locale,
+  Brightness brightness,
 ) async {
   final key = GlobalKey();
 
@@ -145,6 +160,7 @@ Future<ui.Image> _capture(
     _Canvas(
       key: UniqueKey(),
       set: set,
+      brightness: brightness,
       boundaryKey: key,
       app: screenshot.build(locale),
     ),
@@ -191,12 +207,17 @@ Future<void> _write(
 class _Canvas extends StatelessWidget {
   const _Canvas({
     required this.set,
+    required this.brightness,
     required this.boundaryKey,
     required this.app,
     super.key,
   });
 
   final ScreenshotSet set;
+
+  /// The device's appearance, which the app's theme follows.
+  final Brightness brightness;
+
   final GlobalKey boundaryKey;
   final Widget app;
 
@@ -204,7 +225,11 @@ class _Canvas extends StatelessWidget {
   Widget build(BuildContext context) => RepaintBoundary(
     key: boundaryKey,
     child: MediaQuery(
-      data: MediaQueryData(size: set.size, devicePixelRatio: set.pixelRatio),
+      data: MediaQueryData(
+        size: set.size,
+        devicePixelRatio: set.pixelRatio,
+        platformBrightness: brightness,
+      ),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: BrandProvider(
@@ -245,6 +270,7 @@ Future<void> _writeCollage(
   WidgetTester tester, {
   required Directory folder,
   required Size cell,
+  required Brightness brightness,
   required String title,
   required File into,
 }) async {
@@ -275,7 +301,13 @@ Future<void> _writeCollage(
 
   final key = GlobalKey();
   await tester.pumpWidget(
-    _Collage(boundaryKey: key, title: title, images: images, cell: cell),
+    _Collage(
+      boundaryKey: key,
+      brightness: brightness,
+      title: title,
+      images: images,
+      cell: cell,
+    ),
   );
   await tester.pump();
 
@@ -303,12 +335,17 @@ Future<ui.Image> _read(File file, {required int width}) async {
 class _Collage extends StatelessWidget {
   const _Collage({
     required this.boundaryKey,
+    required this.brightness,
     required this.title,
     required this.images,
     required this.cell,
   });
 
   final GlobalKey boundaryKey;
+
+  /// Of the screens, which the background matches.
+  final Brightness brightness;
+
   final String title;
   final List<(String, ui.Image)> images;
   final Size cell;
@@ -318,13 +355,14 @@ class _Collage extends StatelessWidget {
     final font = defaultTargetPlatform == TargetPlatform.iOS
         ? 'CupertinoSystemText'
         : 'Roboto';
+    final dark = brightness == Brightness.dark;
 
     return RepaintBoundary(
       key: boundaryKey,
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: ColoredBox(
-          color: const Color(0xFFEDEDF0),
+          color: dark ? const Color(0xFF111113) : const Color(0xFFEDEDF0),
           child: Padding(
             padding: const EdgeInsets.all(_collagePadding),
             child: Column(
@@ -338,7 +376,9 @@ class _Collage extends StatelessWidget {
                       fontFamily: font,
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1C1C1E),
+                      color: dark
+                          ? const Color(0xFFD6D6DA)
+                          : const Color(0xFF1C1C1E),
                     ),
                   ),
                 ),
@@ -368,7 +408,9 @@ class _Collage extends StatelessWidget {
                                   style: TextStyle(
                                     fontFamily: font,
                                     fontSize: 22,
-                                    color: const Color(0xFF5A5A60),
+                                    color: dark
+                                        ? const Color(0xFF9A9AA0)
+                                        : const Color(0xFF5A5A60),
                                   ),
                                 ),
                               ),

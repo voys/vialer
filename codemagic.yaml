@@ -93,7 +93,7 @@ custom: # Custom properties to make workflows cleaner
       script: ./utils/bin/screenshots
     - &generate_screenshot_collages
       name: Generating screenshot collages
-      script: ./utils/bin/screenshots --collages-only
+      script: ./utils/bin/screenshots --collages-only --appearance=light,dark
     - &write_dependency_trees_to_artifacts
       name: Creating dependency tree files
       script: . utils/ci/codemagic/bin/create_dependency_tree_files.sh
