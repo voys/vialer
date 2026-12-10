@@ -64,10 +64,18 @@ void mockPlatformChannels() {
 
   for (final channel in const [
     'com.bottlepay/flutter_libphonenumber',
+    'flutter_keyboard_visibility',
   ]) {
     messenger.setMockMethodCallHandler(
       MethodChannel(channel),
       (_) async => null,
     );
   }
+
+  // The device's language, country and localized country names, for the
+  // country the mobile number field starts on.
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('country_codes'),
+    (_) async => ['nl', 'NL', <String, String>{}],
+  );
 }

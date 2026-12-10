@@ -10,6 +10,7 @@ import 'package:vialer/data/models/call_records/call_record.dart';
 import 'package:vialer/data/models/colltacts/contact.dart';
 import 'package:vialer/data/models/colltacts/contact_populator.dart';
 import 'package:vialer/data/models/colltacts/shared_contacts/shared_contact.dart';
+import 'package:vialer/data/models/onboarding/country.dart';
 import 'package:vialer/data/models/user/connectivity/connectivity_type.dart';
 import 'package:vialer/data/models/user/permissions/permission.dart';
 import 'package:vialer/data/models/user/permissions/permission_status.dart';
@@ -19,6 +20,9 @@ import 'package:vialer/data/repositories/call_records/personal/recent_call_repos
 import 'package:vialer/data/repositories/clipboard/clipboard_repository.dart';
 import 'package:vialer/data/repositories/colltacts/contact_repository.dart';
 import 'package:vialer/data/repositories/colltacts/shared_contacts/shared_contacts_repository.dart';
+import 'package:vialer/data/repositories/env.dart';
+import 'package:vialer/data/repositories/onboarding/country_repository.dart';
+import 'package:vialer/data/repositories/phone_numbers/phone_number_repository.dart';
 import 'package:vialer/data/repositories/user/connectivity/connectivity.dart';
 import 'package:vialer/data/repositories/user/permissions/permission_repository.dart';
 import 'package:vialer/presentation/shared/controllers/caller/cubit.dart';
@@ -141,6 +145,51 @@ class DemoCallRecordContactPopulator
 
   Contact? _contactNamed(String? name) =>
       DemoData.contacts.firstWhereOrNull((c) => c.chosenName == name);
+}
+
+/// The countries the app lists first, which the phone number library would
+/// give with all the others.
+class DemoCountryRepository with _Unfaked implements CountryRepository {
+  @override
+  Future<Iterable<Country>> getCountries() async => const [
+    Country(name: 'Belgium', isoCode: 'BE', callingCode: '32'),
+    Country(name: 'Germany', isoCode: 'DE', callingCode: '49'),
+    Country(name: 'Netherlands', isoCode: 'NL', callingCode: '31'),
+    Country(name: 'South Africa', isoCode: 'ZA', callingCode: '27'),
+  ];
+}
+
+/// Every number is the one fake mobile number, which is valid.
+class DemoPhoneNumberRepository with _Unfaked implements PhoneNumberRepository {
+  @override
+  Future<ValidationResult> validate(
+    String number, {
+    bool acceptExtension = false,
+  }) async => const ValidationResult.valid(
+    pretty: '+31 6 12345678',
+    flat: fakeMobileNumber,
+    type: PhoneNumberType.mobile,
+    callingCode: '31',
+    countryCode: 'NL',
+    location: 'Netherlands',
+  );
+}
+
+/// The environment of a release build, with the demo user's credentials
+/// instead of a developer's, which the login page fills in when asserts are on,
+/// as they are here.
+class DemoEnvRepository extends EnvRepository {
+  DemoEnvRepository(this._env);
+
+  final EnvRepository _env;
+
+  @override
+  String get(String key) => switch (key) {
+    'IS_PRODUCTION' => 'true',
+    'DEV_USERNAME' => DemoData.user.email,
+    'DEV_PASSWORD' => DemoData.password,
+    _ => _env.get(key),
+  };
 }
 
 /// Holds [state] without starting the VoIP library.

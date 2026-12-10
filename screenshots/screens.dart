@@ -5,7 +5,9 @@ import 'package:flutter_phone_lib/flutter_phone_lib.dart' show CallSessionState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:recase/recase.dart';
 import 'package:vialer/data/models/colltacts/colltact_tab.dart';
+import 'package:vialer/data/models/onboarding/step.dart';
 import 'package:vialer/data/models/relations/user_availability_status.dart';
 import 'package:vialer/data/models/user/settings/app_setting.dart';
 import 'package:vialer/data/repositories/legacy/storage.dart';
@@ -17,9 +19,16 @@ import 'package:vialer/presentation/features/call/call_page.dart';
 import 'package:vialer/presentation/features/colltacts/pages/colltacts_page.dart';
 import 'package:vialer/presentation/features/dialer/dialer_page.dart';
 import 'package:vialer/presentation/features/main_page.dart';
+import 'package:vialer/presentation/features/onboarding/controllers/cubit.dart';
+import 'package:vialer/presentation/features/onboarding/pages/login/login_page.dart';
+import 'package:vialer/presentation/features/onboarding/widgets/page.dart';
 import 'package:vialer/presentation/features/recent/recent_calls_page.dart';
 import 'package:vialer/presentation/features/settings/pages/client.dart';
 import 'package:vialer/presentation/features/settings/pages/settings.dart';
+import 'package:vialer/presentation/features/settings/widgets/settings_button.dart';
+import 'package:vialer/presentation/features/settings/widgets/tile/change_password.dart';
+import 'package:vialer/presentation/features/settings/widgets/tile/link/sub_page.dart';
+import 'package:vialer/presentation/resources/localizations.dart';
 import 'package:vialer/presentation/resources/theme.dart';
 import 'package:vialer/presentation/shared/controllers/caller/cubit.dart';
 import 'package:vialer/presentation/shared/widgets/stylized_switch.dart';
@@ -31,10 +40,14 @@ import 'src/navigation_shell.dart';
 
 /// One image in every set, named after its file.
 class Screenshot {
-  const Screenshot(this.name, this.build, {this.then});
+  const Screenshot(this.name, this.build, {this.then, this.platform});
 
   final String name;
   final Widget Function(Locale locale) build;
+
+  /// The only platform it is taken on, for what the other platform doesn't
+  /// have.
+  final TargetPlatform? platform;
 
   /// What to tap or type once the screen has settled, for what is only
   /// reached that way, such as a dialog.
@@ -135,6 +148,38 @@ final screenshots = [
     ),
   ),
   Screenshot(
+    'settings_app_preferences',
+    (locale) => _settings(locale),
+    then: (tester) => _openSettingsSubPage(
+      tester,
+      FontAwesomeIcons.solidMobileNotch,
+    ),
+  ),
+  Screenshot(
+    'settings_user',
+    (locale) => _settings(locale),
+    then: (tester) => _openSettingsSubPage(tester, FontAwesomeIcons.circleUser),
+  ),
+  Screenshot(
+    'settings_change_password',
+    (locale) => _settings(locale),
+    then: (tester) async {
+      await _openSettingsSubPage(tester, FontAwesomeIcons.circleUser);
+      await _tapVisible(
+        tester,
+        find.descendant(
+          of: find.byType(ChangePasswordTile),
+          matching: find.byType(SettingsButton),
+        ),
+      );
+    },
+  ),
+  Screenshot(
+    'settings_about_the_app',
+    (locale) => _settings(locale),
+    then: (tester) => _openSettingsSubPage(tester, FontAwesomeIcons.circleInfo),
+  ),
+  Screenshot(
     'temporary_redirect',
     (locale) => DemoApp(
       locale: locale,
@@ -153,7 +198,114 @@ final screenshots = [
       home: const _Pushed(_TemporaryRedirectPicker()),
     ),
   ),
+  const Screenshot('login', _onboarding),
+  Screenshot(
+    'password_forgotten',
+    _onboarding,
+    then: (tester) => tester.tap(
+      find.text(
+        tester
+            .element(find.byType(LoginPage))
+            .msg
+            .onboarding
+            .login
+            .button
+            .forgotPassword,
+      ),
+    ),
+  ),
+  for (final step in [
+    OnboardingStep.twoFactorAuthentication,
+    OnboardingStep.password,
+    OnboardingStep.mobileNumber,
+  ])
+    _onboardingStep(step),
+  // In the order the app asks for them.
+  _onboardingStep(
+    OnboardingStep.phonePermission,
+    platform: TargetPlatform.android,
+  ),
+  _onboardingStep(OnboardingStep.contactsPermission),
+  _onboardingStep(OnboardingStep.microphonePermission),
+  _onboardingStep(
+    OnboardingStep.bluetoothPermission,
+    platform: TargetPlatform.android,
+  ),
+  _onboardingStep(
+    OnboardingStep.ignoreBatteryOptimizationsPermission,
+    platform: TargetPlatform.android,
+  ),
+  _onboardingStep(OnboardingStep.notificationPermission),
+  Screenshot(
+    'onboarding_welcome',
+    _onboarding,
+    then: (tester) async {
+      // At its own step the welcome page moves on into the app after a moment,
+      // so it is shown from the step before it, which has the same background.
+      await _onboardingStep(OnboardingStep.notificationPermission).then!(
+        tester,
+      );
+      await tester.pumpAndSettle();
+      tester
+          // ignore: invalid_use_of_visible_for_testing_member
+          .state<OnboardingPageState>(find.byType(OnboardingPage))
+          // ignore: invalid_use_of_visible_for_testing_member
+          .pageController
+          .jumpToPage(
+            tester
+                .element(find.byType(PageView))
+                .read<OnboardingCubit>()
+                .state
+                .allSteps
+                .toList()
+                .indexOf(OnboardingStep.welcome),
+          );
+    },
+  ),
 ];
+
+DemoApp _onboarding(Locale locale) =>
+    DemoApp(locale: locale, home: OnboardingPage());
+
+/// The onboarding at [step], as the app moves on to it from the login.
+Screenshot _onboardingStep(OnboardingStep step, {TargetPlatform? platform}) =>
+    Screenshot(
+      'onboarding_${step.name.snakeCase}',
+      _onboarding,
+      platform: platform,
+      then: (tester) async {
+        final onboarding = tester
+            .element(find.byType(PageView))
+            .read<OnboardingCubit>();
+
+        // Every permission has been granted, so the steps are only the login
+        // and the welcome, and the step comes right after the login.
+        if (!onboarding.state.allSteps.contains(step)) {
+          onboarding.addStep(step);
+        }
+        onboarding.forward();
+      },
+    );
+
+/// Opens the settings sub page listed with [icon], on the settings page as the
+/// app pushes it.
+Future<void> _openSettingsSubPage(WidgetTester tester, FaIconData icon) async {
+  await _tapVisible(
+    tester,
+    find.byWidgetPredicate(
+      (widget) => widget is SubPageLinkTile && widget.icon == icon,
+    ),
+  );
+}
+
+/// Scrolls [finder] into view before tapping it, and lets the page it opens
+/// settle.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
 
 DemoApp _settings(
   Locale locale, {

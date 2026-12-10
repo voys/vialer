@@ -160,7 +160,7 @@ class StylizedButton extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         duration: _duration,
                         curve: _curve,
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(
                           color: textColor,
                           fontWeight: FontWeight.bold,
                         ),

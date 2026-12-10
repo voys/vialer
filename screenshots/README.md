@@ -49,7 +49,9 @@ are published. Every mobile number is the one fake number, `+31612345678`.
 The app's text comes from its own translations, in every language it supports.
 
 A screenshot can tap or type once its screen has settled, with `then`, for
-what is only reached that way, such as a dialog.
+what is only reached that way, such as a dialog or a settings sub page. One
+that only exists on one platform, such as the Android permissions in the
+onboarding, names it with `platform`.
 
 Text whose style names no font family, such as a `RichText` without a style,
 draws as boxes: a device falls back to its system font there, but `flutter

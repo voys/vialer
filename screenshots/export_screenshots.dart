@@ -45,6 +45,11 @@ void main() {
     const String.fromEnvironment('LANGUAGES'),
     VialerLocalizations.locales,
   );
+  final shots = [
+    for (final screenshot in screenshots)
+      if (screenshot.platform == null || screenshot.platform == platform)
+        screenshot,
+  ];
   final appearances = _only(
     const String.fromEnvironment('APPEARANCES'),
     Brightness.values,
@@ -83,7 +88,7 @@ void main() {
             final folder = Directory('$output/$language/${set.name}$suffix');
             if (folder.existsSync()) folder.deleteSync(recursive: true);
 
-            for (final (index, screenshot) in screenshots.indexed) {
+            for (final (index, screenshot) in shots.indexed) {
               final image = await _capture(
                 tester,
                 set,
@@ -105,6 +110,7 @@ void main() {
         if (raw != null) {
           await _writeCollage(
             tester,
+            screenshots: shots,
             folder: Directory('$output/${languages.first}/${raw.name}$suffix'),
             cell: raw.size,
             brightness: brightness,
@@ -154,6 +160,10 @@ Future<ui.Image> _capture(
   Brightness brightness,
 ) async {
   final key = GlobalKey();
+
+  // Emptied first, as a widget with a global key, such as the onboarding,
+  // would otherwise take its state along into the next image.
+  await tester.pumpWidget(const SizedBox.shrink());
 
   // A new key per image, so nothing of the previous screen is reused.
   await tester.pumpWidget(
@@ -268,6 +278,7 @@ const _collageHeaderHeight = 96.0;
 /// [cell].
 Future<void> _writeCollage(
   WidgetTester tester, {
+  required List<Screenshot> screenshots,
   required Directory folder,
   required Size cell,
   required Brightness brightness,

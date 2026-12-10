@@ -156,7 +156,7 @@ class _MobileNumberPageState extends State<MobileNumberPage> {
                         onSubmitted: (_) => _onContinueButtonPressed(context),
                       ),
                       const SizedBox(height: 16),
-                      DefaultTextStyle(
+                      DefaultTextStyle.merge(
                         style: TextStyle(
                           fontSize: 14,
                           color: context.brandTheme.colors.infoText,
