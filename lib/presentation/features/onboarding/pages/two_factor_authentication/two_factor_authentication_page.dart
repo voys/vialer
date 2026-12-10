@@ -71,7 +71,7 @@ class _TwoFactorAuthenticationPageState
               children: <Widget>[
                 FaIcon(
                   FontAwesomeIcons.shieldKeyhole,
-                  color: context.brand.theme.colors.primary,
+                  color: context.brandTheme.colors.primary,
                   size: 48,
                 ),
                 const SizedBox(height: 24),
@@ -83,7 +83,7 @@ class _TwoFactorAuthenticationPageState
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: context.brand.theme.colors.primary,
+                      color: context.brandTheme.colors.primary,
                     ),
                   ),
                 ),
@@ -115,7 +115,7 @@ class _TwoFactorAuthenticationPageState
                         FaIcon(
                           FontAwesomeIcons.check,
                           size: 60,
-                          color: context.brand.theme.colors.primary,
+                          color: context.brandTheme.colors.primary,
                         ),
                         const SizedBox(height: 16),
                         Text(context.msg.onboarding.twoFactor.success),
@@ -132,7 +132,7 @@ class _TwoFactorAuthenticationPageState
                           height: 60,
                           child: CircularProgressIndicator(
                             valueColor: AlwaysStoppedAnimation(
-                              context.brand.theme.colors.primary,
+                              context.brandTheme.colors.primary,
                             ),
                           ),
                         ),
@@ -288,8 +288,8 @@ class _TwoFactorDigitField extends StatelessWidget {
           ],
           autoCorrect: false,
           contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-          textStyle: const TextStyle(
-            color: Colors.black,
+          textStyle: TextStyle(
+            color: context.brandTheme.colors.textPrimary,
             fontSize: 18,
           ),
           textAlign: TextAlign.center,

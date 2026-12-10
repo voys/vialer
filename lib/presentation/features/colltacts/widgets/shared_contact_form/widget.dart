@@ -297,8 +297,8 @@ class _SharedContactFormState extends State<_SharedContactForm> {
                 const Gap(26),
                 _ConclusionButton(
                   title: context.strings.saveContactButtonTitle,
-                  backgroundColor: context.brand.theme.colors.primary,
-                  textColor: Colors.white,
+                  backgroundColor: context.brandTheme.colors.buttonBackground,
+                  textColor: context.brandTheme.colors.raisedColoredButtonText,
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
                       cubit.onSave(
@@ -316,8 +316,12 @@ class _SharedContactFormState extends State<_SharedContactForm> {
                 if (_isEditContactForm)
                   _ConclusionButton(
                     title: context.strings.deleteContactButtonTitle,
-                    backgroundColor: Colors.red.shade100,
-                    textColor: context.brand.theme.colors.red1,
+                    backgroundColor: context.brandTheme.isDark
+                        ? context.brandTheme.colors.userAvailabilityBusy
+                        : Colors.red.shade100,
+                    textColor: context.brandTheme.isDark
+                        ? context.brandTheme.colors.userAvailabilityBusyAccent
+                        : context.brandTheme.colors.red1,
                     onPressed: () => _DeleteConfirmation.show(
                       context,
                       contactName: widget.sharedContact!.simpleDisplayName,
@@ -328,8 +332,9 @@ class _SharedContactFormState extends State<_SharedContactForm> {
                 else
                   _ConclusionButton(
                     title: context.strings.cancelButtonTitle,
-                    backgroundColor: context.brand.theme.colors.primary,
-                    textColor: Colors.white,
+                    backgroundColor: context.brandTheme.colors.buttonBackground,
+                    textColor:
+                        context.brandTheme.colors.raisedColoredButtonText,
                     onPressed: () => Navigator.pop(context),
                   ),
                 const Gap(12),
@@ -372,7 +377,7 @@ class _ConclusionButton extends StatelessWidget {
           ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           side: BorderSide(
-            color: context.brand.theme.colors.primary.withValues(alpha: 0.12),
+            color: context.brandTheme.colors.primary.withValues(alpha: 0.12),
           ),
         ),
         onPressed: onPressed,
@@ -427,7 +432,7 @@ class _DeleteConfirmation extends StatelessWidget {
     final Widget binIcon = FaIcon(
       FontAwesomeIcons.trashCan,
       size: 20,
-      color: context.brand.theme.colors.red1,
+      color: context.brandTheme.colors.red1,
     );
     final Widget dialogTitle = Column(
       children: [
@@ -466,7 +471,7 @@ class _DeleteConfirmation extends StatelessWidget {
           child: PlatformText(
             context.strings.confirmationDialog.deleteContactButtonTitle,
             style: TextStyle(
-              color: context.brand.theme.colors.red1,
+              color: context.brandTheme.colors.red1,
             ),
           ),
         ),

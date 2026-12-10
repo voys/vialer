@@ -205,7 +205,9 @@ class _ButtonStylizedAsDropdown extends StatelessWidget {
           ],
         ),
       ),
-      style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: context.colors.surface,
+      ),
       onPressed: onPressed,
     );
   }

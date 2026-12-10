@@ -22,7 +22,7 @@ class BigHeader extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: context.brand.theme.colors.primary,
+          color: context.brandTheme.colors.primary,
         ),
         child: Stack(
           children: [
@@ -77,15 +77,15 @@ class BigHeader extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    context.brand.theme.colors.primary.withValues(alpha: 0),
-                    context.brand.theme.colors.primary,
+                    context.brandTheme.colors.primary.withValues(alpha: 0),
+                    context.brandTheme.colors.primary,
                   ],
                 ),
               ),
               child: DefaultTextStyle.merge(
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  color: Colors.white,
+                  color: context.brandTheme.colors.onPrimary,
                   fontWeight: FontWeight.bold,
                 ),
                 child: Padding(

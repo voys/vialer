@@ -4,7 +4,7 @@ import 'package:vialer/presentation/resources/theme.dart';
 import 'package:vialer/presentation/resources/theme/colors.vialer.dart';
 
 extension ContextExtensions on BuildContext {
-  FlutterColors get colors => brand.theme.colors;
+  FlutterColors get colors => brandTheme.colors;
 }
 
 /// Extension on [BuildContext] that provides a getter to check if the current context has a [KeyboardDismissOnTap] widget as its parent.

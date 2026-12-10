@@ -126,6 +126,9 @@ class DemoApp extends StatelessWidget {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: _withSystemFontInAppBar(context.brand.theme.themeData),
+            darkTheme: _withSystemFontInAppBar(
+              context.brand.darkTheme.themeData,
+            ),
             locale: locale,
             supportedLocales: [locale],
             localizationsDelegates: const [

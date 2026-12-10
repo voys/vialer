@@ -10,6 +10,7 @@ import 'package:vialer/presentation/features/colltacts/widgets/colltact_list/col
 import 'package:vialer/presentation/features/colltacts/widgets/colltact_list/util/kind.dart';
 import 'package:vialer/presentation/features/colltacts/widgets/colltact_list/websocket_unreachable_notice.dart';
 import 'package:vialer/presentation/resources/localizations.dart';
+import 'package:vialer/presentation/resources/theme.dart';
 
 import '../../../../../../data/models/colltacts/colltact.dart';
 import '../../../../shared/widgets/bottom_toggle.dart';
@@ -305,9 +306,9 @@ class _SearchText extends StatelessWidget {
         // Required otherwise the search_highlight_text package throws an
         // exception when searching for reserved regex characters.
         searchText: RegExp.escape(search),
-        highlightStyle: const TextStyle(
+        highlightStyle: TextStyle(
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: context.brandTheme.colors.textPrimary,
           fontSize: 17,
         ),
         child: child,

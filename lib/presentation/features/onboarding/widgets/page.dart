@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../data/models/onboarding/step.dart';
+import '../../../resources/theme.dart';
 import '../../../routes.dart';
 import '../../../shared/widgets/caller.dart';
 import '../controllers/cubit.dart';
@@ -132,7 +133,9 @@ class OnboardingPageState extends State<OnboardingPage> {
                   child: PopScope(
                     onPopInvokedWithResult: (_, _) async => _backward(context),
                     child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.black),
+                      style: TextStyle(
+                        color: context.brandTheme.colors.textPrimary,
+                      ),
                       child: IconTheme(
                         data: const IconThemeData(color: Colors.white),
                         child: PageView(

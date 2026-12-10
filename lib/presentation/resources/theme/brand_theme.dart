@@ -8,10 +8,13 @@ import 'colors.vialer.dart';
 
 @immutable
 class BrandTheme {
-  BrandTheme(this.colors, this.logo);
+  BrandTheme(this.colors, this.logo, {this.brightness = Brightness.light});
 
   final FlutterColors colors;
   final IconData logo;
+  final Brightness brightness;
+
+  bool get isDark => brightness == Brightness.dark;
 
   late final splashScreenGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -51,6 +54,11 @@ class BrandTheme {
   );
 
   late final themeData = ThemeData(
+    brightness: brightness,
+    colorScheme: isDark ? _darkColorScheme : null,
+    scaffoldBackgroundColor: isDark ? colors.background : null,
+    canvasColor: isDark ? colors.background : null,
+    dividerColor: isDark ? colors.grey3 : null,
     primaryColor: colors.primary,
     primaryColorDark: colors.primaryDark,
     primaryColorLight: colors.primaryLight,
@@ -78,7 +86,7 @@ class BrandTheme {
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? navigationBarIconThemeData.copyWith(
-                color: material_colors.Colors.white,
+                color: colors.onPrimary,
               )
             : navigationBarIconThemeData,
       ),
@@ -104,16 +112,45 @@ class BrandTheme {
       elevation: WidgetStateProperty.all(0),
     ),
   );
+
+  // Material widgets we don't style ourselves (dialogs, sheets, menus,
+  // pickers) take their colors from here.
+  late final _darkColorScheme = ColorScheme.dark(
+    primary: colors.primary,
+    onPrimary: colors.onPrimary,
+    secondary: colors.primary,
+    onSecondary: colors.onPrimary,
+    error: colors.errorContent,
+    surface: colors.background,
+    onSurface: colors.textPrimary,
+    onSurfaceVariant: colors.grey6,
+    surfaceContainerLowest: colors.background,
+    surfaceContainerLow: colors.surface,
+    surfaceContainer: colors.surface,
+    surfaceContainerHigh: colors.surface,
+    surfaceContainerHighest: colors.grey3,
+    outline: colors.grey2,
+    outlineVariant: colors.grey3,
+  );
 }
 
 extension ThemeOfBrand on Brand {
-  // Theme is cached here to prevent constant object creation.
+  // Themes are cached here to prevent constant object creation.
   static BrandTheme? _theme;
+  static BrandTheme? _darkTheme;
 
-  BrandTheme get theme => _theme ??= BrandTheme(
-    FlutterColors(colors),
+  /// The light theme. Widgets should use `context.brandTheme` instead, which
+  /// follows the current brightness.
+  BrandTheme get theme => _theme ??= BrandTheme(FlutterColors(colors), icon);
+
+  BrandTheme get darkTheme => _darkTheme ??= BrandTheme(
+    FlutterColors(darkColors),
     icon,
+    brightness: Brightness.dark,
   );
+
+  BrandTheme themeFor(Brightness brightness) =>
+      brightness == Brightness.dark ? darkTheme : theme;
 }
 
 extension BrandIcon on Brand {

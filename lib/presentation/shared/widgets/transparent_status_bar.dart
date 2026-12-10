@@ -5,16 +5,24 @@ class TransparentStatusBar extends StatelessWidget {
   const TransparentStatusBar({
     required this.child,
     super.key,
-    this.brightness = Brightness.dark,
+    this.brightness,
   });
 
   final Widget child;
 
   /// Brightness of the status bar (and other system UI overlay elements).
-  final Brightness brightness;
+  ///
+  /// Defaults to contrasting with the theme: dark icons on a light theme.
+  final Brightness? brightness;
 
   @override
   Widget build(BuildContext context) {
+    final brightness =
+        this.brightness ??
+        (Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
