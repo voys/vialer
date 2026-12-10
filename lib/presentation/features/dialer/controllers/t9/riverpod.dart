@@ -16,6 +16,8 @@ import '../../../../../../data/models/relations/colleagues/colleague.dart';
 import '../../../../../../data/models/relations/events/colleague_list_did_change.dart';
 import '../../../../../../data/models/user/permissions/permission.dart';
 import '../../../../../../data/models/user/permissions/permission_status.dart';
+import '../../../../../../domain/usecases/authentication/is_authenticated.dart';
+import '../../../../../../domain/usecases/authentication/user_was_logged_out.dart';
 import '../../../../../../domain/usecases/colltacts/get_contacts.dart';
 import '../../../../../../domain/usecases/colltacts/shared_contacts/get_shared_contacts.dart';
 import '../../../../../../domain/usecases/relations/colleagues/get_cached_colleagues.dart';
@@ -30,6 +32,7 @@ class T9Colltacts extends _$T9Colltacts {
   final _getColleagues = GetCachedColleagues();
   final _getSharedContacts = dependencyLocator<GetSharedContactsUseCase>();
   final _getPermissionStatus = GetPermissionStatusUseCase();
+  final _isAuthenticated = IsAuthenticated();
 
   _T9SearchIndex? _searchIndex;
   int _latestFilterRequest = 0;
@@ -41,9 +44,17 @@ class T9Colltacts extends _$T9Colltacts {
 
   @override
   T9ColltactsState build() {
-    final subscription = dependencyLocator<EventBusObserver>()
-        .on<ColleagueListDidChangeEvent>(_onColleaguesChanged);
-    ref.onDispose(subscription.cancel);
+    final eventBus = dependencyLocator<EventBusObserver>();
+    final colleaguesSubscription = eventBus.on<ColleagueListDidChangeEvent>(
+      _onColleaguesChanged,
+    );
+    final logoutSubscription = eventBus.on<UserWasLoggedOutEvent>(
+      (_) => _reset(),
+    );
+    ref.onDispose(() {
+      colleaguesSubscription.cancel();
+      logoutSubscription.cancel();
+    });
 
     return const T9ColltactsState.loading();
   }
@@ -61,6 +72,18 @@ class T9Colltacts extends _$T9Colltacts {
     unawaited(_loadColltacts());
   }
 
+  /// The provider outlives the session, so drop the previous user's
+  /// colltacts and stop following colleague changes until the dialer loads
+  /// again.
+  void _reset() {
+    _indexedColleagues = null;
+    _searchIndex = null;
+    // Makes loads and searches still running ignore their results.
+    _latestLoad++;
+    _latestFilterRequest++;
+    state = const T9ColltactsState.loading();
+  }
+
   Future<void> loadColltactsIfAllowed() async {
     final status = await _getPermissionStatus(permission: Permission.contacts);
 
@@ -76,7 +99,7 @@ class T9Colltacts extends _$T9Colltacts {
   }
 
   Future<void> _loadColltacts() async {
-    if (state is NoPermission) return;
+    if (state is NoPermission || !_isAuthenticated()) return;
 
     if (state is! ColltactsLoaded) {
       state = const T9ColltactsState.loading();
@@ -86,6 +109,11 @@ class T9Colltacts extends _$T9Colltacts {
 
     final contacts = await _getContacts(latest: false);
     final colleagues = await _getColleagues();
+
+    // Fetching shared contacts needs the user, which is gone when logging out
+    // happened during the awaits above.
+    if (!_isAuthenticated()) return;
+
     final sharedContacts = await _getSharedContacts();
 
     _indexedColleagues = colleagues.searchable;
