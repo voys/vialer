@@ -474,6 +474,21 @@ void main() {
 
       expect(metrics.events.single.properties!['tell-us-more'], 'skipped');
     });
+
+    testWidgets('free-text fields ask to leave out names and numbers', (
+      tester,
+    ) async {
+      await open(tester, inviteToCommunity: false);
+      await start(tester);
+      await tap(tester, find.text(contacts.other));
+
+      expect(find.text(contacts.freeTextHint), findsOneWidget);
+
+      await choose(tester, contacts.whoCalled.option1);
+      await choose(tester, contacts.whyPersonalContacts.option1);
+
+      expect(find.text(contacts.freeTextHint), findsOneWidget);
+    });
   });
 }
 

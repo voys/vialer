@@ -826,7 +826,11 @@ class _ChoiceQuestionState extends State<_ChoiceQuestion> {
                 // Flutter only scrolls the caret's line into view; this
                 // reveals the rest of the field below it.
                 scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-                decoration: const InputDecoration(border: OutlineInputBorder()),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  helperText: contacts.freeTextHint,
+                  helperMaxLines: 2,
+                ),
                 onChanged: (_) => setState(() {}),
               ),
           ],
@@ -881,7 +885,11 @@ class _OpenQuestionState extends State<_OpenQuestion> {
         // Flutter only scrolls the caret's line into view; this reveals the
         // rest of the field below it, counter included.
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-        decoration: const InputDecoration(border: OutlineInputBorder()),
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          helperText: context.msg.main.survey.contacts.freeTextHint,
+          helperMaxLines: 2,
+        ),
         onChanged: (_) => setState(() {}),
       ),
     );
