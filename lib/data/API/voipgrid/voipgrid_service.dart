@@ -46,6 +46,7 @@ abstract class VoipgridService extends ChopperService {
         interceptors: [
           TrailingSlashRequestInterceptor(),
           AuthorizationInterceptor(user: user),
+          const TimeoutInterceptor(),
         ],
       ),
     );
