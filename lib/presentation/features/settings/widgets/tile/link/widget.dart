@@ -40,7 +40,7 @@ class SettingLinkTile extends StatelessWidget {
         child: showNavigationIndicator
             ? FaIcon(
                 FontAwesomeIcons.angleRight,
-                color: context.brand.theme.colors.grey4,
+                color: context.brandTheme.colors.grey4,
               )
             : Container(),
       ),

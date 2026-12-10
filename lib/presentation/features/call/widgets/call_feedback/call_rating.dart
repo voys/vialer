@@ -33,7 +33,7 @@ class CallRating extends StatelessWidget {
             itemBuilder: (context, index) {
               return Icon(
                 FontAwesomeIcons.solidStar.data,
-                color: context.brand.theme.colors.primary,
+                color: context.brandTheme.colors.primary,
                 semanticLabel: switch (index) {
                   0 =>
                     context.msg.main.call.feedback.rating.semantics.firstStar,

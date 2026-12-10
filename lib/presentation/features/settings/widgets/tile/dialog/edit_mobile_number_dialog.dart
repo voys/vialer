@@ -83,12 +83,12 @@ class _EditMobileNumberDialogState extends State<EditMobileNumberDialog> {
               icon: const FaIcon(FontAwesomeIcons.simCard),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.grey5,
+                  color: context.brandTheme.colors.grey5,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.grey4,
+                  color: context.brandTheme.colors.grey4,
                 ),
               ),
               error: _isValid ? null : _EditMobileNumberDialogHelp(),
@@ -108,7 +108,7 @@ class _EditMobileNumberDialogState extends State<EditMobileNumberDialog> {
 class _EditMobileNumberDialogHelp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final helpColor = context.brand.theme.colors.red1;
+    final helpColor = context.brandTheme.colors.red1;
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Row(

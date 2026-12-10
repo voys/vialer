@@ -93,7 +93,7 @@ class _MobileNumberPageState extends State<MobileNumberPage> {
                         children: [
                           FaIcon(
                             FontAwesomeIcons.mobile,
-                            color: context.brand.theme.colors.primary,
+                            color: context.brandTheme.colors.primary,
                             size: 48,
                           ),
                           const SizedBox(height: 24),
@@ -106,7 +106,7 @@ class _MobileNumberPageState extends State<MobileNumberPage> {
                                 style: TextStyle(
                                   fontSize: 40,
                                   fontWeight: FontWeight.bold,
-                                  color: context.brand.theme.colors.primary,
+                                  color: context.brandTheme.colors.primary,
                                 ),
                               ),
                             ),
@@ -159,7 +159,7 @@ class _MobileNumberPageState extends State<MobileNumberPage> {
                       DefaultTextStyle(
                         style: TextStyle(
                           fontSize: 14,
-                          color: context.brand.theme.colors.infoText,
+                          color: context.brandTheme.colors.infoText,
                         ),
                         child: Text(
                           context.msg.onboarding.mobileNumber.info,

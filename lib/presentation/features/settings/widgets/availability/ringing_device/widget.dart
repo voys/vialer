@@ -126,7 +126,7 @@ class _CurrentDeviceOfflineWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     return _RingingDeviceWarning(
       text: context.msg.main.colleagues.status.selectedDeviceOffline,
-      color: context.brand.theme.colors.userAvailabilityBusyAccent,
+      color: context.brandTheme.colors.userAvailabilityBusyAccent,
     );
   }
 }

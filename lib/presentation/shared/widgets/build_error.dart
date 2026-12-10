@@ -14,7 +14,7 @@ class BuildError extends StatelessWidget {
       textAlign: TextAlign.center,
       style: TextStyle(
         fontSize: 14,
-        color: context.brand.theme.colors.red1,
+        color: context.brandTheme.colors.red1,
         fontWeight: FontWeight.bold,
       ),
     );

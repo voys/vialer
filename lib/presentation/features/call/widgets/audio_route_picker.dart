@@ -17,7 +17,7 @@ class AudioRoutePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconTheme.merge(
       data: IconThemeData(
-        color: context.brand.theme.colors.grey6,
+        color: context.brandTheme.colors.grey6,
       ),
       child: SimpleDialog(
         children: <Widget>[

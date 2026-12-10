@@ -290,7 +290,7 @@ class _AndroidInputs extends StatelessWidget {
               style: ButtonStyle(
                 elevation: WidgetStateProperty.all(4),
                 backgroundColor: WidgetStateProperty.all(
-                  context.brand.theme.colors.green2,
+                  context.brandTheme.colors.green2,
                 ),
               ),
               child: Row(
@@ -300,14 +300,14 @@ class _AndroidInputs extends StatelessWidget {
                   FaIcon(
                     FontAwesomeIcons.phone,
                     size: 16,
-                    color: context.brand.theme.colors.green3,
+                    color: context.brandTheme.colors.green3,
                   ),
                   const SizedBox(width: 12),
                   Flexible(
                     child: Text(
                       destination,
                       style: TextStyle(
-                        color: context.brand.theme.colors.green3,
+                        color: context.brandTheme.colors.green3,
                         fontSize: 18,
                       ),
                       maxLines: 1,
@@ -323,10 +323,10 @@ class _AndroidInputs extends StatelessWidget {
               child: TextButton(
                 style: ButtonStyle(
                   foregroundColor: WidgetStateProperty.all(
-                    context.brand.theme.colors.grey6,
+                    context.brandTheme.colors.grey6,
                   ),
                   overlayColor: WidgetStateProperty.all(
-                    context.brand.theme.colors.grey4.withValues(alpha: 0.25),
+                    context.brandTheme.colors.grey4.withValues(alpha: 0.25),
                   ),
                 ),
                 onPressed: onCancelButtonPressed,

@@ -36,15 +36,15 @@ class BottomNavigationProfileIcon extends StatelessWidget {
     UserAvailabilityStatus status,
     bool isRingingDeviceOffline,
   ) => isRingingDeviceOffline
-      ? context.brand.theme.colors.red1
+      ? context.brandTheme.colors.red1
       : switch (status) {
           UserAvailabilityStatus.doNotDisturb =>
-            context.brand.theme.colors.userAvailabilityUnavailableIcon,
+            context.brandTheme.colors.userAvailabilityUnavailableIcon,
           UserAvailabilityStatus.offline =>
-            context.brand.theme.colors.userAvailabilityOffline,
+            context.brandTheme.colors.userAvailabilityOffline,
           UserAvailabilityStatus.online ||
           UserAvailabilityStatus.availableForColleagues =>
-            context.brand.theme.colors.green1,
+            context.brandTheme.colors.green1,
         };
 
   @override

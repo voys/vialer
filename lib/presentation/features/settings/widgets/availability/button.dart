@@ -30,19 +30,19 @@ class AvailabilityButton extends StatelessWidget {
   final bool isDestinationOnline;
 
   Color _backgroundColor(BuildContext context) =>
-      backgroundColor ?? context.brand.theme.colors.userAvailabilityAvailable;
+      backgroundColor ?? context.brandTheme.colors.userAvailabilityAvailable;
 
   Color _foregroundColor(BuildContext context) =>
       foregroundColor ??
-      context.brand.theme.colors.userAvailabilityAvailableAccent;
+      context.brandTheme.colors.userAvailabilityAvailableAccent;
 
   Color _disabledBackgroundColor(BuildContext context) =>
       disabledBackgroundColor ??
-      context.brand.theme.colors.userAvailabilityUnknown;
+      context.brandTheme.colors.userAvailabilityUnknown;
 
   Color _disabledForegroundColor(BuildContext context) =>
       disabledForegroundColor ??
-      context.brand.theme.colors.userAvailabilityUnknownAccent;
+      context.brandTheme.colors.userAvailabilityUnknownAccent;
 
   @override
   Widget build(BuildContext context) {

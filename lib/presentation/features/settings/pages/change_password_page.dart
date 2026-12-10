@@ -213,7 +213,7 @@ class _PasswordInputState extends State<_PasswordInput> {
           icon: Icon(
             (obscure ? FontAwesomeIcons.eyeSlash : FontAwesomeIcons.eye).data,
             size: 16,
-            color: context.brand.theme.colors.infoText,
+            color: context.brandTheme.colors.infoText,
           ),
           onPressed: toggle,
         ),

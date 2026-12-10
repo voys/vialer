@@ -84,7 +84,7 @@ SnackBar _buildSnackBar(BuildContext context) {
       children: [
         FaIcon(
           FontAwesomeIcons.triangleExclamation,
-          color: context.brand.theme.colors.userAvailabilityBusyAccent,
+          color: context.brandTheme.colors.userAvailabilityBusyAccent,
         ),
         const SizedBox(
           width: 20,
@@ -93,13 +93,13 @@ SnackBar _buildSnackBar(BuildContext context) {
           child: Text(
             context.msg.main.colleagues.status.selectedDeviceOffline,
             style: TextStyle(
-              color: context.brand.theme.colors.userAvailabilityBusyAccent,
+              color: context.brandTheme.colors.userAvailabilityBusyAccent,
             ),
           ),
         ),
       ],
     ),
-    backgroundColor: context.brand.theme.colors.userAvailabilityBusy,
+    backgroundColor: context.brandTheme.colors.userAvailabilityBusy,
     duration: const Duration(days: 365),
   );
 }

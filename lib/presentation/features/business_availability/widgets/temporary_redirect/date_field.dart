@@ -212,7 +212,7 @@ class _DateFieldState extends State<DateField> {
           Text(
             context.msg.main.temporaryRedirect.until.error.timeInPast,
             style: TextStyle(
-              color: context.brand.theme.colors.red1,
+              color: context.brandTheme.colors.red1,
             ),
           ),
         ],
@@ -241,7 +241,7 @@ class _Themed extends StatelessWidget {
     return Theme(
       data: theme.copyWith(
         colorScheme: theme.colorScheme.copyWith(
-          primary: context.brand.theme.colors.primary,
+          primary: context.brandTheme.colors.primary,
         ),
       ),
       child: child,

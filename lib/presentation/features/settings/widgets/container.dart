@@ -37,9 +37,9 @@ class SettingsPageContainer extends StatelessWidget {
                   resizeToAvoidBottomInset: false,
                   bottomSheet: state.isApplyingChanges
                       ? LinearProgressIndicator(
-                          color: context.brand.theme.colors.primary,
+                          color: context.brandTheme.colors.primary,
                           backgroundColor:
-                              context.brand.theme.colors.primaryLight,
+                              context.brandTheme.colors.primaryLight,
                         )
                       : null,
                   body: SafeArea(

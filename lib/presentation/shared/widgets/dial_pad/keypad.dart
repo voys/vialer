@@ -212,7 +212,7 @@ class KeypadButton extends StatelessWidget {
       color: Colors.transparent,
       shape: CircleBorder(
         side: borderOnIos && context.isIOS
-            ? BorderSide(color: context.brand.theme.colors.grey3)
+            ? BorderSide(color: context.brandTheme.colors.grey3)
             : BorderSide.none,
       ),
       child: AspectRatio(
@@ -397,7 +397,7 @@ class _KeypadValueButtonState extends State<KeypadValueButton> {
                           style: TextStyle(
                             fontSize: 32,
                             color: !_primaryIsNumber
-                                ? context.brand.theme.colors.grey5
+                                ? context.brandTheme.colors.grey5
                                 : null, // Null means default color
                           ),
                           // The font size is based on the available space, and we
@@ -415,7 +415,7 @@ class _KeypadValueButtonState extends State<KeypadValueButton> {
                           // to keep the alignments proper.
                           widget.secondaryValue ?? '',
                           style: TextStyle(
-                            color: context.brand.theme.colors.grey5,
+                            color: context.brandTheme.colors.grey5,
                             fontSize: 12,
                           ),
                         ),

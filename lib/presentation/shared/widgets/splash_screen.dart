@@ -16,11 +16,11 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: gradient ?? context.brand.theme.splashScreenGradient,
+        gradient: gradient ?? context.brandTheme.splashScreenGradient,
       ),
       child: Center(
         child: Icon(
-          context.brand.theme.logo,
+          context.brandTheme.logo,
           size: 64,
           color: iconColor,
         ),

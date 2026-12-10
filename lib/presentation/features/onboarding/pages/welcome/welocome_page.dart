@@ -51,14 +51,14 @@ class _WelcomePageState extends State<WelcomePage> {
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w500,
-                  color: context.brand.theme.colors.primary,
+                  color: context.brandTheme.colors.primary,
                 ),
                 children: [
                   TextSpan(
                     text: state.user?.firstName ?? '',
                     style: TextStyle(
                       fontSize: 50,
-                      color: context.brand.theme.colors.primary,
+                      color: context.brandTheme.colors.primary,
                     ),
                   ),
                 ],

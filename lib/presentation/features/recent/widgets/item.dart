@@ -89,7 +89,7 @@ class _RecentCallItemTitle extends StatelessWidget {
         FaIcon(
           FontAwesomeIcons.solidSparkles,
           size: 12,
-          color: context.brand.theme.colors.grey6,
+          color: context.brandTheme.colors.grey6,
         ),
       ],
     );
@@ -288,7 +288,7 @@ class _RecentCallItemContainer extends StatelessWidget {
           context: context,
           isScrollControlled: true,
           showDragHandle: true,
-          backgroundColor: context.brand.theme.colors.grey7,
+          backgroundColor: context.brandTheme.colors.grey7,
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.7,
           ),
@@ -350,7 +350,7 @@ class _RecentItemSubtitle extends StatelessWidget {
 
   Color _iconColor(BuildContext context) {
     if (callRecord.renderType == CallRecordRenderType.internalCall) {
-      return context.brand.theme.colors.answeredElsewhere;
+      return context.brandTheme.colors.answeredElsewhere;
     }
 
     if (callRecord.wasMissed && callRecord.direction == Direction.inbound) {
@@ -358,10 +358,10 @@ class _RecentItemSubtitle extends StatelessWidget {
     }
 
     if (callRecord.isIncomingAndAnsweredElsewhere) {
-      return context.brand.theme.colors.answeredElsewhere;
+      return context.brandTheme.colors.answeredElsewhere;
     }
 
-    return context.brand.theme.colors.green1;
+    return context.brandTheme.colors.green1;
   }
 
   @override
@@ -494,7 +494,7 @@ class _RecentItemSubtitleText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = TextStyle(
-      color: context.brand.theme.colors.grey4,
+      color: context.brandTheme.colors.grey4,
       fontSize: 12,
     );
 
@@ -618,7 +618,7 @@ class RecentCallHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.brand.theme.colors.grey4;
+    final color = context.brandTheme.colors.grey4;
     final date = this.date.toLocal();
 
     final divider = Expanded(child: Divider(height: 1, color: color));

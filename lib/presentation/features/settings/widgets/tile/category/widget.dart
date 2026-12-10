@@ -59,7 +59,7 @@ class SettingTileCategory extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             color: highlight
-                ? context.brand.theme.colors.settingsBackgroundHighlight
+                ? context.brandTheme.colors.settingsBackgroundHighlight
                 : null,
             border: highlight
                 ? Border(
@@ -97,8 +97,7 @@ class SettingTileCategory extends StatelessWidget {
                                   child: showBadge
                                       ? Badge(
                                           backgroundColor: context
-                                              .brand
-                                              .theme
+                                              .brandTheme
                                               .colors
                                               .settingsBadge,
                                           smallSize: 8,
@@ -131,7 +130,7 @@ class SettingTileCategory extends StatelessWidget {
                     if (isButton)
                       FaIcon(
                         FontAwesomeIcons.angleRight,
-                        color: context.brand.theme.colors.primary,
+                        color: context.brandTheme.colors.primary,
                       ),
                   ],
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -145,7 +144,7 @@ class SettingTileCategory extends StatelessWidget {
         if (bottomBorder)
           Divider(
             height: dividerHeight,
-            color: context.brand.theme.colors.grey6,
+            color: context.brandTheme.colors.grey6,
           ),
       ],
     );

@@ -200,7 +200,7 @@ class MainPageState extends ConsumerState<MainPage> {
                           // transition between the dialer and call button.
                           heroTag: CallButton.defaultHeroTag,
                           foregroundColor: Colors.white,
-                          backgroundColor: context.brand.theme.colors.green1,
+                          backgroundColor: context.brandTheme.colors.green1,
                           onPressed: () => unawaited(
                             Navigator.pushNamed(context, Routes.dialer),
                           ),
@@ -257,7 +257,7 @@ class _BottomNavigationBar extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: context.brand.theme.colors.grey2,
+            color: context.brandTheme.colors.grey2,
           ),
         ),
       ),

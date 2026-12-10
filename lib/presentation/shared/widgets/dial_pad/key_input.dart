@@ -68,7 +68,7 @@ class _KeyInputState extends State<KeyInput> {
     );
 
     return ColoredBox(
-      color: context.brand.theme.colors.grey3.withValues(alpha: 0.5),
+      color: context.brandTheme.colors.grey3.withValues(alpha: 0.5),
       child: VerticallyExpandedRow(
         children: [
           Expanded(
@@ -314,8 +314,8 @@ class _DeleteButtonState extends State<_DeleteButton> {
             data: Theme.of(context).copyWith(
               iconTheme: Theme.of(context).iconTheme.copyWith(
                 color: _canDelete
-                    ? context.brand.theme.colors.grey5
-                    : context.brand.theme.colors.grey2,
+                    ? context.brandTheme.colors.grey5
+                    : context.brandTheme.colors.grey2,
               ),
             ),
             // Must stay as `Icon` (used in a `TextField`).
