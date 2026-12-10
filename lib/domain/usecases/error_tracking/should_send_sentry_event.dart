@@ -9,6 +9,7 @@ class ShouldSendSentryEvent extends UseCase {
     'io_client',
     'IOClient',
     'AvailabilityCloseReason',
+    'HTTP request timed out',
   ];
 
   bool call(SentryEvent event) {

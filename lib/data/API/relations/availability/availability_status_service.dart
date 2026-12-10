@@ -19,6 +19,7 @@ abstract class UserAvailabilityService extends ChopperService {
         converter: JsonConverter(),
         interceptors: [
           const AuthorizationInterceptor(onlyModernAuth: true),
+          const TimeoutInterceptor(),
         ],
       ),
     );

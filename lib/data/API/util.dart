@@ -222,7 +222,39 @@ class JsonConverter extends chopper.JsonConverter {
 
 Iterable<chopper.Interceptor> get globalInterceptors => [
   ClientHeaderInterceptor(),
+  const TimeoutInterceptor(),
 ];
+
+/// Fails a request that takes longer than [timeout] and closes its
+/// connection, so a server that stops responding can't keep requests open.
+///
+/// Add it last, so it only times the network call itself.
+class TimeoutInterceptor implements chopper.Interceptor {
+  const TimeoutInterceptor({this.timeout = const Duration(seconds: 60)});
+
+  final Duration timeout;
+
+  @override
+  Future<chopper.Response<BodyType>> intercept<BodyType>(
+    chopper.Chain<BodyType> chain,
+  ) {
+    final request = chain.request;
+    final abort = Completer<void>();
+
+    return Future.sync(
+      () => chain.proceed(request.copyWith(abortTrigger: abort.future)),
+    ).timeout(
+      timeout,
+      onTimeout: () {
+        abort.complete();
+        throw TimeoutException(
+          'HTTP request timed out: ${request.method} ${request.uri}',
+          timeout,
+        );
+      },
+    );
+  }
+}
 
 /// Adds certain headers to requests allowing the back-end to properly identify
 /// the client.
