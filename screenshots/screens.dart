@@ -141,7 +141,7 @@ final screenshots = [
       temporaryRedirect: DemoData.temporaryRedirect,
       home: const NavigationShell(
         tab: MainPageTab.settings,
-        child: ClientSubPage(),
+        child: _Pushed(ClientSubPage()),
       ),
     ),
   ),
@@ -150,7 +150,7 @@ final screenshots = [
     (locale) => DemoApp(
       locale: locale,
       temporaryRedirect: DemoData.temporaryRedirect,
-      home: const _TemporaryRedirectPicker(),
+      home: const _Pushed(_TemporaryRedirectPicker()),
     ),
   ),
 ];
@@ -255,4 +255,20 @@ class _TemporaryRedirectPicker extends StatelessWidget {
             ? const TemporaryRedirectPickerPage()
             : const SizedBox.shrink(),
       );
+}
+
+/// [page] as the app opens it, over another page, so its app bar has a back
+/// button.
+class _Pushed extends StatelessWidget {
+  const _Pushed(this.page);
+
+  final Widget page;
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+    onGenerateInitialRoutes: (_, _) => [
+      MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+      MaterialPageRoute<void>(builder: (_) => page),
+    ],
+  );
 }
