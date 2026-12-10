@@ -409,7 +409,6 @@ workflows:
       - emulator_wtf_results/**
       - flutter_build_apk.log
 
-  # Run via `.gitlab-ci.yml`
   generate-screenshots:
     name: Generate Store Screenshots
     <<: *main_workflow
@@ -429,7 +428,10 @@ workflows:
     artifacts:
       - screenshots/screenshots.zip
     triggering:
-      events: [ ]
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
 
   generate-screenshot-collages:
     name: Generate Screenshot Collages
