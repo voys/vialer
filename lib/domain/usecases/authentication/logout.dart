@@ -28,13 +28,16 @@ class Logout extends UseCase {
   Future<void> _clearStorage() async {
     final pushToken = _storageRepository.pushToken;
     final remoteNotificationToken = _storageRepository.remoteNotificationToken;
+    final hasCompletedContactsSurvey =
+        _storageRepository.hasCompletedContactsSurvey;
     final user = _getUser();
 
     await _preserveCrossSessionSettings(user);
 
     _storageRepository
       ..pushToken = pushToken
-      ..remoteNotificationToken = remoteNotificationToken;
+      ..remoteNotificationToken = remoteNotificationToken
+      ..hasCompletedContactsSurvey = hasCompletedContactsSurvey;
 
     _eventBus.broadcast(const UserWasLoggedOutEvent());
   }
