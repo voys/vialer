@@ -22,7 +22,7 @@ import 'src/screenshot_sets.dart';
 /// Writes every screenshot of the brand and platform it is built for, in
 /// every language, to `screenshots/output/<brand>/<language>/<set>/`, and an
 /// overview of all the bare screens to
-/// `screenshots/output/<brand>/collage_<platform>.png`.
+/// `screenshots/output/<brand>/collage_<brand>_<platform>.png`.
 ///
 /// Run it through `utils/bin/screenshots`, which builds each brand for each
 /// platform in turn. The platform needs a run of its own, because the app
@@ -57,7 +57,8 @@ void main() {
   });
 
   testWidgets('export', (tester) async {
-    final output = 'screenshots/output/${GetBrand()().identifier}';
+    final brand = GetBrand()().identifier;
+    final output = 'screenshots/output/$brand';
 
     // flutter test draws shadows as hard-edged blocks so goldens match across
     // machines. The binding checks these are reset when the test ends.
@@ -100,7 +101,10 @@ void main() {
               '${GetBrand()().appName} · '
               '${platform == TargetPlatform.iOS ? 'iOS' : 'Android'}',
           into: File(
-            '$output/collage_${const String.fromEnvironment('PLATFORM')}.png',
+            // Named after the brand too, to tell them apart outside their
+            // folder, such as among Codemagic's artefacts.
+            '$output/collage_${brand}_'
+            '${const String.fromEnvironment('PLATFORM')}.png',
           ),
         );
       }
