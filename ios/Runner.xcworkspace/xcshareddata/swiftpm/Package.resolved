@@ -22,8 +22,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/BelledonneCommunications/linphone-sdk-swift-ios.git",
       "state" : {
-        "revision" : "c24492b28dcfd897843039100301e868df88835d",
-        "version" : "5.5.46"
+        "revision" : "18eb746063bd687624c1c0924ae87c2b9279376c",
+        "version" : "5.5.46-novideo"
       }
     },
     {
