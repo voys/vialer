@@ -248,7 +248,7 @@ class TimeoutInterceptor implements chopper.Interceptor {
       onTimeout: () {
         abort.complete();
         throw TimeoutException(
-          '${request.method} ${request.uri} timed out',
+          'HTTP request timed out: ${request.method} ${request.uri}',
           timeout,
         );
       },
