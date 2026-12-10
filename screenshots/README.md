@@ -21,9 +21,8 @@ It needs macOS: the iOS sets are set in San Francisco, read from
 `/System/Library/Fonts`, and the Android sets in the Roboto that comes with the
 Flutter SDK.
 
-On a merge train the `screenshots` GitLab job runs the export on Codemagic's
-`generate-screenshots` workflow. Download `screenshots.zip` from the link in
-that job's sidebar; it expires after a week.
+Every push to `main` runs the export on Codemagic's `generate-screenshots`
+workflow. Download `screenshots.zip` from that build's artefacts on Codemagic.
 
 ## How it works
 
