@@ -91,6 +91,9 @@ custom: # Custom properties to make workflows cleaner
     - &generate_screenshots
       name: Generating store screenshots
       script: ./utils/bin/screenshots
+    - &generate_screenshot_collages
+      name: Generating screenshot collages
+      script: ./utils/bin/screenshots --collages-only
     - &write_dependency_trees_to_artifacts
       name: Creating dependency tree files
       script: . utils/ci/codemagic/bin/create_dependency_tree_files.sh
@@ -425,6 +428,27 @@ workflows:
       - *generate_screenshots
     artifacts:
       - screenshots/screenshots.zip
+    triggering:
+      events: [ ]
+
+  generate-screenshot-collages:
+    name: Generate Screenshot Collages
+    <<: *main_workflow
+    environment:
+      groups:
+        - configuration
+        - team_shared_environment
+        - diagnostics
+      <<: *config_environment
+      vars:
+        <<: *brand_config_vialer_env_vars
+    scripts:
+      - *prepare_environment_file
+      - *configure_font_awesome_gitlab_access
+      - *run_code_generators
+      - *generate_screenshot_collages
+    artifacts:
+      - screenshots/output/*/collage_*.png
     triggering:
       events: [ ]
 

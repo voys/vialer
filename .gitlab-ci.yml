@@ -185,6 +185,23 @@ screenshots:
   variables:
     CODEMAGIC_WORKFLOW: "generate-screenshots"
 
+# Renders every screen of each brand into one image per platform, and posts
+# them on the merge request.
+add-screenshots-to-merge-request:
+  extends: .integration-test-codemagic
+  stage: build and test
+  rules:
+    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      allow_failure: true
+  variables:
+    CODEMAGIC_WORKFLOW: "generate-screenshot-collages"
+  script:
+    - dart pub global run ci_utils:build_via_codemagic
+    - cd utils/ci/gitlab && dart pub get
+    - dart bin/post_screenshot_collages.dart ../../../annotations.json
+
 integration-tests-android-nightly:
   extends: integration-tests-android
   variables:
