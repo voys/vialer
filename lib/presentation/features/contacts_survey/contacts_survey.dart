@@ -91,7 +91,7 @@ class _ContactsSurveyTriggererState extends State<ContactsSurveyTriggerer>
       }
 
       logger.info('Showing contacts survey, invite: $invite');
-      await _ContactsSurveyDialog.show(context, inviteToCommunity: invite);
+      await ContactsSurveyDialog.show(context, inviteToCommunity: invite);
     } finally {
       _isPending = false;
     }
@@ -171,18 +171,18 @@ class _ContactsSurveyTriggererState extends State<ContactsSurveyTriggerer>
 
 enum _Page {
   intro,
-  joinCommunity,
   whoCalled,
   whyPersonalContacts,
   tellUsMore,
   usesSharedContacts,
   lastSharedContactsCall,
   mayContact,
+  joinCommunity,
   thankYou,
 }
 
-class _ContactsSurveyDialog extends StatefulWidget {
-  const _ContactsSurveyDialog({required this.inviteToCommunity});
+class ContactsSurveyDialog extends StatefulWidget {
+  const ContactsSurveyDialog._({required this.inviteToCommunity});
 
   final bool inviteToCommunity;
 
@@ -192,35 +192,38 @@ class _ContactsSurveyDialog extends StatefulWidget {
   }) => showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _ContactsSurveyDialog(inviteToCommunity: inviteToCommunity),
+    builder: (_) =>
+        ContactsSurveyDialog._(inviteToCommunity: inviteToCommunity),
   );
 
   @override
-  State<_ContactsSurveyDialog> createState() => _ContactsSurveyDialogState();
+  State<ContactsSurveyDialog> createState() => _ContactsSurveyDialogState();
 }
 
-class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
+class _ContactsSurveyDialogState extends State<ContactsSurveyDialog> {
   final _storage = dependencyLocator<StorageRepository>();
 
   var _index = 0;
 
   /// One value per question: the 1-based index of the chosen option, matching
-  /// the order in the questionnaire, the text the user entered for "Other", or
-  /// [_skipped] when the question wasn't asked.
+  /// the order in the questionnaire, the text the user entered, [_skipped]
+  /// when the user chose to skip it, or [_notApplicable] when an earlier answer
+  /// made it irrelevant.
   final _answers = <String, Object>{};
 
   static const _skipped = 'skipped';
+  static const _notApplicable = 'not-applicable';
 
   List<_Page> get _pages => [
     _Page.intro,
-    if (widget.inviteToCommunity) _Page.joinCommunity,
     _Page.whoCalled,
     _Page.whyPersonalContacts,
     _Page.tellUsMore,
     _Page.usesSharedContacts,
-    if (_answers['last-shared-contacts-call'] != _skipped)
+    if (_answers['last-shared-contacts-call'] != _notApplicable)
       _Page.lastSharedContactsCall,
     _Page.mayContact,
+    if (widget.inviteToCommunity) _Page.joinCommunity,
     _Page.thankYou,
   ];
 
@@ -230,22 +233,24 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
       .where((page) => page != _Page.intro && page != _Page.thankYou)
       .toList();
 
+  bool get _isOnLastQuestion => _page == _questions.last;
+
   void _next() => setState(() => _index++);
 
   void _answer(String key, Object answer) {
     _answers[key] = answer;
 
     // Asking when they last called via shared contacts is redundant after
-    // they said they don't use them (option 2, "No").
+    // they said they don't use them, or don't know (options 2 and 3).
     if (_page == _Page.usesSharedContacts) {
-      if (answer == 2) {
-        _answers['last-shared-contacts-call'] = _skipped;
+      if (answer == 2 || answer == 3) {
+        _answers['last-shared-contacts-call'] = _notApplicable;
       } else {
         _answers.remove('last-shared-contacts-call');
       }
     }
 
-    if (_page == _Page.mayContact) _submit();
+    if (_isOnLastQuestion) _submit();
 
     _next();
   }
@@ -260,13 +265,25 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
     track('contacts-survey-submitted', _properties);
   }
 
-  /// Declining on the intro, the close button and the system back button all
-  /// end up here, so leaving the survey early never brings it back.
+  /// Leaving once the questions have started never brings the survey back.
   void _dismiss() {
     _storage.hasCompletedContactsSurvey = true;
     track('contacts-survey-dismissed', _properties);
     Navigator.of(context).pop();
   }
+
+  /// Shows the survey again after the next call from personal contacts.
+  void _postpone() {
+    track('contacts-survey-postponed', _properties);
+    Navigator.of(context).pop();
+  }
+
+  /// Closing on the intro isn't a firm no, so it only postpones the survey.
+  void _close() => switch (_page) {
+    _Page.intro => _postpone(),
+    _Page.thankYou => Navigator.of(context).pop(),
+    _ => _dismiss(),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +304,7 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
       child: PopScope(
         canPop: isFinished,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _dismiss();
+          if (!didPop) _close();
         },
         child: Dialog(
           insetPadding: const EdgeInsets.symmetric(
@@ -325,9 +342,7 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
                           top: 4,
                           right: 4,
                           child: IconButton(
-                            onPressed: isFinished
-                                ? Navigator.of(context).pop
-                                : _dismiss,
+                            onPressed: _close,
                             tooltip: context.msg.generic.button.close,
                             color: colors.grey4,
                             visualDensity: VisualDensity.compact,
@@ -363,16 +378,10 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
     final contacts = strings.contacts;
 
     return switch (_page) {
-      _Page.intro => _Intro(onParticipate: _next, onDecline: _dismiss),
-      _Page.joinCommunity => _ChoiceQuestion(
-        key: ValueKey(_page),
-        title: strings.joinResearchPool.title,
-        subtitle: strings.joinResearchPool.description,
-        options: [
-          strings.joinResearchPool.yes,
-          strings.joinResearchPool.no,
-        ],
-        onAnswered: (answer) => _answer('join-insights-community', answer),
+      _Page.intro => _Intro(
+        onParticipate: _next,
+        onShowLater: _postpone,
+        onDontShowAgain: _dismiss,
       ),
       _Page.whoCalled => _ChoiceQuestion(
         key: ValueKey(_page),
@@ -406,7 +415,7 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
         title: contacts.tellUsMore.title,
         subtitle: contacts.tellUsMore.description,
         onAnswered: (text) {
-          if (text.isNotEmpty) _answers['tell-us-more'] = text;
+          _answers['tell-us-more'] = text.isEmpty ? _skipped : text;
           _next();
         },
       ),
@@ -416,6 +425,7 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
         options: [
           contacts.usesSharedContacts.yes,
           contacts.usesSharedContacts.no,
+          contacts.usesSharedContacts.dontKnow,
         ],
         onAnswered: (answer) => _answer('uses-shared-contacts', answer),
       ),
@@ -433,12 +443,22 @@ class _ContactsSurveyDialogState extends State<_ContactsSurveyDialog> {
       ),
       _Page.mayContact => _ChoiceQuestion(
         key: ValueKey(_page),
-        title: '${contacts.mayContact.thanks} ${contacts.mayContact.title}',
+        title: contacts.mayContact.title,
         subtitle: contacts.mayContact.description,
-        hasLongTitle: true,
         options: [contacts.mayContact.yes, contacts.mayContact.no],
-        isLast: true,
+        isLast: _isOnLastQuestion,
         onAnswered: (answer) => _answer('may-contact', answer),
+      ),
+      _Page.joinCommunity => _ChoiceQuestion(
+        key: ValueKey(_page),
+        title: strings.joinResearchPool.title,
+        subtitle: strings.joinResearchPool.description,
+        options: [
+          strings.joinResearchPool.yes,
+          strings.joinResearchPool.no,
+        ],
+        isLast: _isOnLastQuestion,
+        onAnswered: (answer) => _answer('join-insights-community', answer),
       ),
       _Page.thankYou => _ThankYou(
         joinedCommunity: _answers['join-insights-community'] == 1,
@@ -488,24 +508,63 @@ class _StepBar extends StatelessWidget {
 
 /// Centers [content] above [actions], which stay at the bottom of the dialog
 /// on every page.
-class _PageLayout extends StatelessWidget {
+class _PageLayout extends StatefulWidget {
   const _PageLayout({required this.content, required this.actions});
 
   final Widget content;
   final List<Widget> actions;
 
   @override
+  State<_PageLayout> createState() => _PageLayoutState();
+}
+
+class _PageLayoutState extends State<_PageLayout> {
+  final _scrollController = ScrollController();
+  double? _viewportHeight;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// The dialog only gets shorter while the keyboard opens, which happens over
+  /// several frames after the text field has already been scrolled into view.
+  /// Following it down keeps the whole field visible above the actions.
+  bool _onScrollMetricsChanged(ScrollMetricsNotification notification) {
+    // Multiline text fields have a scrollable of their own.
+    if (notification.depth != 0) return false;
+
+    final height = notification.metrics.viewportDimension;
+    final previousHeight = _viewportHeight;
+    _viewportHeight = height;
+
+    if (previousHeight != null &&
+        height < previousHeight &&
+        _scrollController.hasClients) {
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    }
+
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(child: content),
+          child: NotificationListener<ScrollMetricsNotification>(
+            onNotification: _onScrollMetricsChanged,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(child: widget.content),
+                ),
               ),
             ),
           ),
@@ -519,7 +578,10 @@ class _PageLayout extends StatelessWidget {
                 minimumSize: const Size.fromHeight(48),
               ),
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: actions),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: widget.actions,
+            ),
           ),
         ),
       ],
@@ -528,14 +590,21 @@ class _PageLayout extends StatelessWidget {
 }
 
 class _Intro extends StatelessWidget {
-  const _Intro({required this.onParticipate, required this.onDecline});
+  const _Intro({
+    required this.onParticipate,
+    required this.onShowLater,
+    required this.onDontShowAgain,
+  });
 
   final VoidCallback onParticipate;
-  final VoidCallback onDecline;
+  final VoidCallback onShowLater;
+  final VoidCallback onDontShowAgain;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.msg.main.survey;
+    final grey = context.brand.theme.colors.grey4;
+    final declineStyle = TextButton.styleFrom(foregroundColor: grey);
 
     return _PageLayout(
       content: Column(
@@ -548,6 +617,24 @@ class _Intro extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16),
           ),
+          const Gap(12),
+          Text(
+            strings.contacts.introPrivacy,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, fontStyle: FontStyle.italic),
+          ),
+          const Gap(24),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              FaIcon(FontAwesomeIcons.clock, size: 13, color: grey),
+              Text(
+                strings.contacts.introNote,
+                style: TextStyle(fontSize: 14, color: grey),
+              ),
+            ],
+          ),
         ],
       ),
       actions: [
@@ -558,11 +645,38 @@ class _Intro extends StatelessWidget {
           ),
         ),
         const Gap(8),
-        TextButton(
-          onPressed: onDecline,
-          child: Text(
-            strings.button.notInterested.toUpperCaseIfAndroid(context),
-          ),
+        // Both ways to decline get equal, quiet weight side by side, so "later"
+        // and "never" read as a pair below the one main action. Centered as a
+        // group, so labels of different lengths don't look lopsided.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: TextButton(
+                onPressed: onShowLater,
+                style: declineStyle,
+                child: Text(
+                  strings.contacts.showLater.toUpperCaseIfAndroid(context),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            Container(
+              width: 1,
+              height: 16,
+              color: context.brand.theme.colors.grey1,
+            ),
+            Flexible(
+              child: TextButton(
+                onPressed: onDontShowAgain,
+                style: declineStyle,
+                child: Text(
+                  strings.contacts.dontShowAgain.toUpperCaseIfAndroid(context),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -576,51 +690,35 @@ class _QuestionScaffold extends StatelessWidget {
     required this.action,
     required this.onAction,
     required this.child,
-    this.hasLongTitle = false,
   });
 
   final String title;
   final String? subtitle;
-
-  /// Shows [title] as a full-width paragraph instead of a heading, which
-  /// reads better for a question that is several sentences long.
-  final bool hasLongTitle;
   final String action;
   final VoidCallback? onAction;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final textAlign = hasLongTitle ? TextAlign.start : TextAlign.center;
-
     return _PageLayout(
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: hasLongTitle
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
         children: [
           // Keeps the title clear of the close button in the corner.
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: hasLongTitle ? 0 : 32),
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
               title,
-              textAlign: textAlign,
-              style: TextStyle(
-                fontSize: hasLongTitle ? 16 : 18,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           if (subtitle != null) ...[
             const Gap(8),
-            Text(
-              subtitle!,
-              textAlign: textAlign,
-              style: hasLongTitle
-                  ? const TextStyle(fontStyle: FontStyle.italic)
-                  : null,
-            ),
+            Text(subtitle!, textAlign: TextAlign.center),
           ],
           const Gap(16),
           child,
@@ -642,7 +740,6 @@ class _ChoiceQuestion extends StatefulWidget {
     required this.options,
     required this.onAnswered,
     this.subtitle,
-    this.hasLongTitle = false,
     this.hasOther = false,
     this.isLast = false,
     super.key,
@@ -650,7 +747,6 @@ class _ChoiceQuestion extends StatefulWidget {
 
   final String title;
   final String? subtitle;
-  final bool hasLongTitle;
   final List<String> options;
 
   /// Adds an "Other, namely:" option, with a text field, after [options].
@@ -693,7 +789,6 @@ class _ChoiceQuestionState extends State<_ChoiceQuestion> {
     return _QuestionScaffold(
       title: widget.title,
       subtitle: widget.subtitle,
-      hasLongTitle: widget.hasLongTitle,
       action: widget.isLast
           ? context.msg.main.survey.button.finish
           : context.msg.generic.button.next,
