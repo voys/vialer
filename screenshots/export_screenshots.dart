@@ -20,7 +20,9 @@ import 'src/headless.dart';
 import 'src/screenshot_sets.dart';
 
 /// Writes every screenshot of the brand and platform it is built for, in
-/// every language, to `screenshots/output/<brand>/<language>/<set>/`.
+/// every language, to `screenshots/output/<brand>/<language>/<set>/`, and an
+/// overview of all the bare screens to
+/// `screenshots/output/<brand>/collage_<platform>.png`.
 ///
 /// Run it through `utils/bin/screenshots`, which builds each brand for each
 /// platform in turn. The platform needs a run of its own, because the app
@@ -81,14 +83,26 @@ void main() {
             await _write(
               tester,
               image,
-              into: File(
-                '${folder.path}/'
-                '${'${index + 1}'.padLeft(2, '0')}_${screenshot.name}.png',
-              ),
+              into: _file(folder, index, screenshot),
             );
             image.dispose();
           }
         }
+      }
+
+      final raw = sets.where((set) => !set.framed).firstOrNull;
+      if (raw != null) {
+        await _writeCollage(
+          tester,
+          folder: Directory('$output/${languages.first}/${raw.name}'),
+          cell: raw.size,
+          title:
+              '${GetBrand()().appName} · '
+              '${platform == TargetPlatform.iOS ? 'iOS' : 'Android'}',
+          into: File(
+            '$output/collage_${const String.fromEnvironment('PLATFORM')}.png',
+          ),
+        );
       }
     } finally {
       debugDisableShadows = true;
@@ -109,6 +123,10 @@ Iterable<T> _only<T>(
   final names = wanted.split(',');
   return all.where((item) => names.contains(by?.call(item) ?? '$item'));
 }
+
+File _file(Directory folder, int index, Screenshot screenshot) => File(
+  '${folder.path}/${'${index + 1}'.padLeft(2, '0')}_${screenshot.name}.png',
+);
 
 Future<ui.Image> _capture(
   WidgetTester tester,
@@ -208,4 +226,159 @@ class _Canvas extends StatelessWidget {
       ),
     ),
   );
+}
+
+const _collagePixelRatio = 1.5;
+const _collageColumns = 7;
+const _collageGap = 32.0;
+const _collagePadding = 56.0;
+const _collageLabelHeight = 44.0;
+const _collageHeaderHeight = 96.0;
+
+/// Every screenshot in [folder] side by side on one image, each the size of
+/// [cell].
+Future<void> _writeCollage(
+  WidgetTester tester, {
+  required Directory folder,
+  required Size cell,
+  required String title,
+  required File into,
+}) async {
+  // Scaled down as they are read, as the collage is drawn smaller than the
+  // screenshots themselves.
+  final images = (await tester.runAsync(
+    () => Future.wait([
+      for (final (index, screenshot) in screenshots.indexed)
+        _read(
+          _file(folder, index, screenshot),
+          width: (cell.width * _collagePixelRatio).round(),
+        ).then((image) => (screenshot.name, image)),
+    ]),
+  ))!;
+
+  final rows = (images.length / _collageColumns).ceil();
+  await tester.binding.setSurfaceSize(
+    Size(
+      _collagePadding * 2 +
+          _collageColumns * cell.width +
+          (_collageColumns - 1) * _collageGap,
+      _collagePadding * 2 +
+          _collageHeaderHeight +
+          rows * (cell.height + _collageLabelHeight) +
+          (rows - 1) * _collageGap,
+    ),
+  );
+
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    _Collage(boundaryKey: key, title: title, images: images, cell: cell),
+  );
+  await tester.pump();
+
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final collage = (await tester.runAsync(
+    () => boundary.toImage(pixelRatio: _collagePixelRatio),
+  ))!;
+  await _write(tester, collage, into: into);
+
+  collage.dispose();
+  for (final (_, image) in images) {
+    image.dispose();
+  }
+}
+
+Future<ui.Image> _read(File file, {required int width}) async {
+  final codec = await ui.instantiateImageCodec(
+    file.readAsBytesSync(),
+    targetWidth: width,
+  );
+  return (await codec.getNextFrame()).image;
+}
+
+class _Collage extends StatelessWidget {
+  const _Collage({
+    required this.boundaryKey,
+    required this.title,
+    required this.images,
+    required this.cell,
+  });
+
+  final GlobalKey boundaryKey;
+  final String title;
+  final List<(String, ui.Image)> images;
+  final Size cell;
+
+  @override
+  Widget build(BuildContext context) {
+    final font = defaultTargetPlatform == TargetPlatform.iOS
+        ? 'CupertinoSystemText'
+        : 'Roboto';
+
+    return RepaintBoundary(
+      key: boundaryKey,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: ColoredBox(
+          color: const Color(0xFFEDEDF0),
+          child: Padding(
+            padding: const EdgeInsets.all(_collagePadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: _collageHeaderHeight,
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: font,
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF1C1C1E),
+                    ),
+                  ),
+                ),
+                Wrap(
+                  spacing: _collageGap,
+                  runSpacing: _collageGap,
+                  children: [
+                    for (final (name, image) in images)
+                      SizedBox(
+                        width: cell.width,
+                        child: Column(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(28),
+                              child: RawImage(
+                                image: image,
+                                width: cell.width,
+                                height: cell.height,
+                                fit: BoxFit.fill,
+                              ),
+                            ),
+                            SizedBox(
+                              height: _collageLabelHeight,
+                              child: Center(
+                                child: Text(
+                                  name.replaceAll('_', ' '),
+                                  style: TextStyle(
+                                    fontFamily: font,
+                                    fontSize: 22,
+                                    color: const Color(0xFF5A5A60),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -13,7 +13,8 @@ utils/bin/screenshots --language=en,nl   # only these languages
 Output lands in `screenshots/output/<brand>/<language>/<set>/`, and all of it
 zipped in `screenshots/screenshots.zip`. Each store size comes framed on the
 brand's colour, and as a `raw_` set of the bare screen at the size the store
-expects.
+expects. Each brand also gets `collage_ios.png` and `collage_android.png`, every
+bare screen of that platform on one image.
 
 It needs macOS: the iOS sets are set in San Francisco, read from
 `/System/Library/Fonts`, and the Android sets in the Roboto that comes with the
