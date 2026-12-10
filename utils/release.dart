@@ -65,13 +65,17 @@ Future<String> _checkReleaseNotesExist(String version) async {
   }
 
   if (!dutchFile.existsSync()) {
-    _error('Did not find release notes at path [${file.path}]');
+    _error('Did not find release notes at path [${dutchFile.path}]');
   }
 
   final content = file.readAsStringSync();
 
   if (content.isBlank) {
     _error('Found release notes but they appear to be empty');
+  }
+
+  if (dutchFile.readAsStringSync().isBlank) {
+    _error('Found Dutch release notes but they appear to be empty');
   }
 
   return content;

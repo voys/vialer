@@ -1,0 +1,6 @@
+- Je kunt nu een gesprek in de app aannemen terwijl je al aan de telefoon bent
+- Beter geluid tijdens gesprekken en verbeteringen aan het belscherm
+- Nieuw scherm met gespreksdetails, met AI-samenvattingen als je organisatie die gebruikt
+- Voeg direct een contact toe vanuit je recente gesprekken
+- Je inloggegevens worden nu veiliger opgeslagen
+- Inlogproblemen opgelost en je staat direct offline zodra je uitlogt

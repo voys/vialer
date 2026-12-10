@@ -1,0 +1,6 @@
+- You can now receive a call in the app while you're on a regular phone call
+- Better call audio and fixes to the call screen
+- A new call details screen, with AI call summaries if your organisation has them enabled
+- Add a contact straight from your recent calls
+- Your login details are now stored more securely
+- Fixed several login issues, and you now appear offline as soon as you log out

@@ -334,7 +334,9 @@ workflows:
         IOS_SIGNING_TYPE: "IOS_APP_DEVELOPMENT"
         ENABLE_IOS_SANDBOX_PUSH_NOTIFICATIONS: "true"
         FINALIZE_SENTRY_RELEASE: "false"
-    triggering: *production_was_tagged
+    # Not triggered by the Verbonden only v7.77.1 tag.
+    triggering:
+      events: [ ]
     publishing:
       slack:
         channel: '#vialer_mobile_last_published_build'
@@ -454,7 +456,10 @@ workflows:
       vars:
         <<: *release_env_vars
         <<: *brand_config_vialer_env_vars
-    triggering: *production_was_tagged
+    # v7.77.1 is only released to Verbonden on Android, so the other brands
+    # must not be triggered by its tag.
+    triggering:
+      events: [ ]
     artifacts: *defaults_artifacts
     scripts:
       - *use_project_build_number
@@ -510,6 +515,27 @@ workflows:
       vars:
         <<: *release_env_vars
         <<: *brand_config_verbonden_env_vars
+    triggering: *production_was_tagged
+    # Android only for v7.77.1.
+    scripts:
+      - *use_project_build_number
+      - *prepare_environment_file
+      - *configure_font_awesome_gitlab_access
+      - *run_code_generators
+      - *install_native_dependencies
+      - *set_version_for_app_store
+      - *verify_codebase_complies_with_analysis_rules
+      - *verify_no_untranslated_strings
+      - *prepare_release_notes_from_files
+      - *flutter_test
+      - *build_for_android
+      - *release_to_sentry
+      - *track_new_version
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: production
+        in_app_update_priority: 1
 
   production-annabel:
     name: Release ANNAbel to Production
@@ -638,7 +664,9 @@ workflows:
         FINALIZE_SENTRY_RELEASE: "true"
         FEATURE_SET_AVAILABLE_FOR_COLLEAGUES_STATUS: "true"
     artifacts: *defaults_artifacts
-    triggering: *internal_preview_was_tagged
+    # Not triggered by the Verbonden only v7.77.1 tag.
+    triggering:
+      events: [ ]
     scripts:
       - *use_project_build_number
       - *prepare_environment_file
