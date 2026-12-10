@@ -7,6 +7,7 @@
 #   utils/bin/screenshots --brand=voys       one brand
 #   utils/bin/screenshots --platform=ios     only the iOS or Android sets
 #   utils/bin/screenshots --language=en,nl   only these languages
+#   utils/bin/screenshots --collages-only    only the collages, in English
 #
 # The options can be combined. It needs macOS, as the iOS sets are set in San
 # Francisco, which only macOS ships. See screenshots/README.md.
@@ -18,18 +19,26 @@ cd "$(dirname "$0")/../.."
 BRANDS="vialer voys verbonden annabel"
 PLATFORMS="ios android"
 LANGUAGES=""
+SETS=""
 
 for argument in "$@"; do
     case $argument in
         --brand=*) BRANDS="${argument#*=}" ;;
         --platform=*) PLATFORMS="${argument#*=}" ;;
         --language=*) LANGUAGES="${argument#*=}" ;;
+        # The collages are made from the bare screens, so only those are
+        # rendered, in one language unless --language says otherwise.
+        --collages-only) SETS="raw_iphone_6.9in,raw_android_phone" ;;
         *)
             echo "🚨 Unknown option: $argument"
             exit 1
             ;;
     esac
 done
+
+if [ -n "$SETS" ] && [ -z "$LANGUAGES" ]; then
+    LANGUAGES="en"
+fi
 
 if [ -x .fvm/flutter_sdk/bin/flutter ]; then
     FLUTTER=.fvm/flutter_sdk/bin/flutter
@@ -54,7 +63,8 @@ for brand in $BRANDS; do
         $FLUTTER test screenshots/export_screenshots.dart \
             --dart-define-from-file="brands/$brand.json" \
             --dart-define=PLATFORM="$platform" \
-            --dart-define=LANGUAGES="$LANGUAGES"
+            --dart-define=LANGUAGES="$LANGUAGES" \
+            --dart-define=SETS="$SETS"
     done
 done
 
