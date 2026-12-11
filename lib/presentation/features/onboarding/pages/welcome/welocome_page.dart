@@ -41,9 +41,9 @@ class _WelcomePageState extends State<WelcomePage> {
       child: BlocBuilder<WelcomeCubit, WelcomeState>(
         builder: (context, state) {
           return Center(
-            child: RichText(
+            child: Text.rich(
               textAlign: TextAlign.center,
-              text: TextSpan(
+              TextSpan(
                 text:
                     '${context.msg.onboarding.welcome.title(
                       context.brand.appName,

@@ -132,9 +132,15 @@ class OnboardingPageState extends State<OnboardingPage> {
                   style: state.currentStep.asBackgroundStyle(),
                   child: PopScope(
                     onPopInvokedWithResult: (_, _) async => _backward(context),
+                    // Replaces the Material body style rather than merging
+                    // with it, as the onboarding is laid out without its line
+                    // height and letter spacing, but keeps the theme's font.
                     child: DefaultTextStyle(
                       style: TextStyle(
                         color: context.brandTheme.colors.textPrimary,
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                       ),
                       child: IconTheme(
                         data: const IconThemeData(color: Colors.white),
