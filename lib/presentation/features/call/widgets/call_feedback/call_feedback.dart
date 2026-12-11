@@ -197,7 +197,7 @@ class CallFeedbackAlertDialog extends StatelessWidget {
               textAlign: titleAlign ?? TextAlign.left,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: context.brand.theme.colors.grey6,
+                color: context.brandTheme.colors.grey6,
                 fontSize: 16,
               ),
             )

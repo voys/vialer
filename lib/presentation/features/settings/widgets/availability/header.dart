@@ -21,7 +21,7 @@ class AvailabilityHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: context.brand.theme.colors.availabilityHeader,
+            color: context.brandTheme.colors.availabilityHeader,
           ),
         ),
       ),

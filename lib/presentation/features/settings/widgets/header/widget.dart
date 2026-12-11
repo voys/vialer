@@ -39,7 +39,7 @@ class _HeaderState extends State<Header> {
             BottomNavigationProfileIcon(
               active: true,
               large: true,
-              color: context.brand.theme.colors.grey4,
+              color: context.brandTheme.colors.grey4,
             ),
             const SizedBox(width: 16),
             Flexible(
@@ -52,7 +52,7 @@ class _HeaderState extends State<Header> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: context.brand.theme.colors.primary,
+                      color: context.brandTheme.colors.primary,
                       fontWeight: FontWeight.bold,
                       fontSize: 22,
                     ),
@@ -63,7 +63,7 @@ class _HeaderState extends State<Header> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
-                      color: context.brand.theme.colors.grey6,
+                      color: context.brandTheme.colors.grey6,
                     ),
                   ),
                 ],

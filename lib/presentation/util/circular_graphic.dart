@@ -9,7 +9,7 @@ class CircularGraphic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final outerCircleColor = context.brand.theme.colors.primaryLight.withValues(
+    final outerCircleColor = context.brandTheme.colors.primaryLight.withValues(
       alpha: 0.4,
     );
 
@@ -18,7 +18,7 @@ class CircularGraphic extends StatelessWidget {
         shape: const CircleBorder(),
         color: outerCircleColor,
         elevation: 2,
-        shadowColor: context.brand.theme.colors.primary.withValues(alpha: 0),
+        shadowColor: context.brandTheme.colors.primary.withValues(alpha: 0),
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Material(
@@ -29,7 +29,7 @@ class CircularGraphic extends StatelessWidget {
               child: FaIcon(
                 icon,
                 size: 40,
-                color: context.brand.theme.colors.primary,
+                color: context.brandTheme.colors.primary,
               ),
             ),
           ),

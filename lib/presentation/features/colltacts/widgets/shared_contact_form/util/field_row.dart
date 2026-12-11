@@ -45,7 +45,7 @@ class SharedContactFieldRow extends StatelessWidget {
                 alignment: Alignment.center,
                 child: FaIcon(
                   icon,
-                  color: context.brand.theme.colors.grey1,
+                  color: context.brandTheme.colors.grey1,
                   size: 20,
                 ),
               ),
@@ -72,7 +72,7 @@ class SharedContactFieldRow extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: () => onDelete!(),
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
+                            backgroundColor: context.brandTheme.colors.surface,
                             padding: const EdgeInsets.symmetric(
                               vertical: 12,
                               horizontal: 12,
@@ -81,13 +81,13 @@ class SharedContactFieldRow extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             side: BorderSide(
-                              color: context.brand.theme.colors.primary
+                              color: context.brandTheme.colors.primary
                                   .withValues(alpha: 0.12),
                             ),
                           ),
                           child: FaIcon(
                             FontAwesomeIcons.trashCan,
-                            color: context.brand.theme.colors.primary,
+                            color: context.brandTheme.colors.primary,
                             size: 16,
                           ),
                         ),
@@ -165,32 +165,32 @@ class _SharedContactTextFormFieldState
                     )
                   : null,
               hintText: !widget.isForPhoneNumber ? widget.hintText : null,
-              hintStyle: TextStyle(color: context.brand.theme.colors.grey5),
-              fillColor: Colors.white,
+              hintStyle: TextStyle(color: context.brandTheme.colors.grey5),
+              fillColor: context.brandTheme.colors.surface,
               filled: true,
               contentPadding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.grey3,
+                  color: context.brandTheme.colors.grey3,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.primary,
+                  color: context.brandTheme.colors.primary,
                 ),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.red1,
+                  color: context.brandTheme.colors.red1,
                 ),
               ),
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.red1,
+                  color: context.brandTheme.colors.red1,
                   width: 2,
                 ),
               ),

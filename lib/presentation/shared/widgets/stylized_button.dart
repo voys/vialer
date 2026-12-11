@@ -70,17 +70,21 @@ class StylizedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = this.borderRadius ?? BorderRadius.circular(2);
-    final color = context.brand.theme.colors.buttonBackground;
+    final colors = context.brandTheme.colors;
+    final color = colors.buttonBackground;
 
     final disabled = onPressed == null;
-    const disabledForegroundColor = Color(0xFF555555);
+    final isDark = context.brandTheme.isDark;
+    final disabledForegroundColor = isDark
+        ? colors.grey1
+        : const Color(0xFF555555);
 
     Color textColor;
     if (disabled) {
       textColor = disabledForegroundColor;
     } else if (type == StylizedButtonType.raised) {
       textColor = colored
-          ? context.brand.theme.colors.raisedColoredButtonText
+          ? context.brandTheme.colors.raisedColoredButtonText
           : Theme.of(context).primaryColorDark;
     } else {
       textColor = colored ? Theme.of(context).primaryColor : Colors.white;
@@ -130,9 +134,9 @@ class StylizedButton extends StatelessWidget {
                   : null,
               borderRadius: shape.borderRadius,
               color: disabled
-                  ? const Color(0xFFF5F5F5)
+                  ? (isDark ? colors.grey3 : const Color(0xFFF5F5F5))
                   : isRaised
-                  ? (colored ? color : Colors.white)
+                  ? (colored ? color : colors.surface)
                   : Colors.transparent,
             ),
             child: Material(
@@ -156,7 +160,7 @@ class StylizedButton extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         duration: _duration,
                         curve: _curve,
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.labelLarge!.copyWith(
                           color: textColor,
                           fontWeight: FontWeight.bold,
                         ),

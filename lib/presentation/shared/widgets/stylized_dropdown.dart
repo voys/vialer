@@ -20,7 +20,7 @@ class StylizedDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fieldBoxDecoration = context.brand.theme.fieldBoxDecoration;
+    final fieldBoxDecoration = context.brandTheme.fieldBoxDecoration;
 
     return Container(
       decoration: BoxDecoration(

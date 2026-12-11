@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.FloatingActionButton
@@ -196,11 +197,17 @@ fun RadialGradientBackground(content: @Composable() () -> Unit) {
     val screenHeight = with(LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
     val screenWidth = with(LocalDensity.current) { configuration.screenWidthDp.dp.toPx() }
     val primaryColor = LocalContext.current.primary
+    val backgroundColor = colorResource(
+        when (isDarkTheme()) {
+            true -> R.color.dark_background
+            false -> R.color.background
+        }
+    )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(backgroundColor)
     ) {
         Box(
             modifier = Modifier
@@ -370,7 +377,7 @@ fun AnswerButton(onClick: () -> Unit) {
         onClick = onClick,
         backgroundColor = colorResource(R.color.green_1),
         text = stringResource(R.string.main_call_incoming_answer),
-        textColor = colorResource(R.color.primary_dark),
+        textColor = actionButtonTextColor(),
     ) {
         Icon(icon = FontAwesome.SOLID_PHONE)
     }
@@ -382,10 +389,32 @@ fun DeclineButton(onClick: () -> Unit) {
         onClick = onClick,
         backgroundColor = colorResource(R.color.red_1),
         text = stringResource(R.string.main_call_incoming_decline),
-        textColor = colorResource(R.color.primary_dark),
+        textColor = actionButtonTextColor(),
     ) {
         Icon(icon = FontAwesome.SOLID_PHONE_HANGUP)
     }
+}
+
+/**
+ * The labels sit on the faint end of the gradient, so they need to contrast with the background.
+ * In dark mode `dark_primary_dark` is the brand's lightest tint.
+ */
+@Composable
+private fun actionButtonTextColor() = colorResource(
+    when (isDarkTheme()) {
+        true -> R.color.dark_primary_dark
+        false -> R.color.primary_dark
+    }
+)
+
+/**
+ * Follows the appearance picked in the app's settings, which can differ from the system's.
+ */
+@Composable
+private fun isDarkTheme() = when (App.prefs.appearance) {
+    "light" -> false
+    "dark" -> true
+    else -> isSystemInDarkTheme()
 }
 
 @Composable
@@ -467,6 +496,8 @@ data class CallHeaderInformation(
 /**
  * The color palette doesn't match perfectly between brands and for this screen, we want to use
  * the darker color for Vialer and the lighter color for other brands.
+ *
+ * White content sits on this color, so it's the light palette's color in dark mode too.
  */
 val Context.primary: Color
     get() = Color(

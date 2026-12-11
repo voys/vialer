@@ -137,12 +137,12 @@ class _EditOutgoingNumberDialogState extends State<EditOutgoingNumberDialog> {
               icon: const FaIcon(FontAwesomeIcons.phoneArrowRight),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.grey5,
+                  color: context.brandTheme.colors.grey5,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: context.brand.theme.colors.grey4,
+                  color: context.brandTheme.colors.grey4,
                 ),
               ),
               errorMaxLines: 3,

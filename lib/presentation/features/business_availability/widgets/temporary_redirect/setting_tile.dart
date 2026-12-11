@@ -89,7 +89,7 @@ class TemporaryRedirectSettingTile extends StatelessWidget {
                           .setupRedirect
                           .description,
                 style: TextStyle(
-                  color: context.brand.theme.colors.grey4,
+                  color: context.brandTheme.colors.grey4,
                 ),
               ),
               const SizedBox(height: 8),

@@ -18,7 +18,7 @@ class CallTransferBar extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12, bottom: 12),
             child: DefaultTextStyle.merge(
               style: TextStyle(
-                color: context.brand.theme.colors.primaryGradientStart,
+                color: context.brandTheme.colors.primaryGradientStart,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

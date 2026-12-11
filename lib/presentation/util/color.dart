@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vialer/presentation/resources/theme.dart';
 
 Color calculateColorForPhoneNumber(BuildContext context, String phoneNumber) {
+  // Always the light primary: the dark one is too light to vary into shades
+  // that keep white initials readable.
   final hsl = HSLColor.fromColor(context.brand.theme.colors.primary);
 
   const shadesCount = 6;

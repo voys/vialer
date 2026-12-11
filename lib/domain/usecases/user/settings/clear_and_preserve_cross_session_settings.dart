@@ -46,6 +46,7 @@ const preserve = [
   AppSetting.alwaysShowCallerNameInRecents,
   AppSetting.showOnlineColleaguesOnly,
   AppSetting.showTroubleshooting,
+  AppSetting.appearance,
 ];
 
 extension on List<Enum> {

@@ -160,7 +160,7 @@ class UserAvatar extends StatelessWidget {
   final double size;
 
   _AvatarColor _color(BuildContext context) {
-    final colors = context.brand.theme.colors;
+    final colors = context.brandTheme.colors;
 
     final busy = _AvatarColor(
       foreground: colors.userAvailabilityBusyAccent,

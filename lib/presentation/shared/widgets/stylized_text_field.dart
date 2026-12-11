@@ -23,9 +23,7 @@ class StylizedTextField extends StatelessWidget {
     this.autofillHints,
     this.inputFormatters = const [],
     this.textAlign = TextAlign.start,
-    this.textStyle = const TextStyle(
-      color: Colors.black,
-    ),
+    this.textStyle,
     this.onEditingComplete,
     this.onChanged,
     this.onTap,
@@ -53,7 +51,7 @@ class StylizedTextField extends StatelessWidget {
   final List<String>? autofillHints;
   final List<TextInputFormatter> inputFormatters;
   final TextAlign textAlign;
-  final TextStyle textStyle;
+  final TextStyle? textStyle;
   final VoidCallback? onEditingComplete;
   final ValueChanged<String>? onChanged;
   final GestureTapCallback? onTap;
@@ -74,7 +72,7 @@ class StylizedTextField extends StatelessWidget {
         : OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
             borderSide: BorderSide(
-              color: context.brand.theme.colors.grey2,
+              color: context.brandTheme.colors.grey2,
             ),
           );
 
@@ -91,7 +89,7 @@ class StylizedTextField extends StatelessWidget {
             ? Icon(
                 prefixIcon?.data,
                 color: hasError
-                    ? context.brand.theme.colors.errorContent
+                    ? context.brandTheme.colors.errorContent
                     : color,
                 size: 16,
               )
@@ -105,12 +103,13 @@ class StylizedTextField extends StatelessWidget {
         labelStyle: const TextStyle(color: color),
         focusColor: color,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: context.brandTheme.colors.surface,
         contentPadding: contentPadding,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         hintText: hintText,
       ),
-      style: textStyle,
+      style:
+          textStyle ?? TextStyle(color: context.brandTheme.colors.textPrimary),
       obscureText: obscureText,
       keyboardType: keyboardType,
       textInputAction: textInputAction,

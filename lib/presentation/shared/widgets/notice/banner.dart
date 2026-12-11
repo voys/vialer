@@ -30,7 +30,7 @@ class NoticeBanner extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: borderRadius,
-            gradient: context.brand.theme.primaryGradient,
+            gradient: context.brandTheme.primaryGradient,
           ),
           child: Padding(
             padding: const EdgeInsets.all(16).copyWith(bottom: 8),
@@ -40,7 +40,7 @@ class NoticeBanner extends StatelessWidget {
                   children: [
                     IconTheme(
                       data: IconThemeData(
-                        color: context.brand.theme.colors.onPrimaryGradient,
+                        color: context.brandTheme.colors.onPrimaryGradient,
                         size: 20,
                       ),
                       child: icon,
@@ -49,7 +49,7 @@ class NoticeBanner extends StatelessWidget {
                     Expanded(
                       child: DefaultTextStyle.merge(
                         style: TextStyle(
-                          color: context.brand.theme.colors.onPrimaryGradient,
+                          color: context.brandTheme.colors.onPrimaryGradient,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -61,7 +61,7 @@ class NoticeBanner extends StatelessWidget {
                 const SizedBox(height: 12),
                 DefaultTextStyle.merge(
                   style: TextStyle(
-                    color: context.brand.theme.colors.onPrimaryGradient,
+                    color: context.brandTheme.colors.onPrimaryGradient,
                     fontSize: 16,
                   ),
                   child: content,
@@ -72,13 +72,15 @@ class NoticeBanner extends StatelessWidget {
                     textButtonTheme: TextButtonThemeData(
                       style: TextButton.styleFrom(
                         foregroundColor:
-                            context.brand.theme.colors.onPrimaryGradient,
+                            context.brandTheme.colors.onPrimaryGradient,
                         textStyle: TextStyle(
                           fontWeight: FontWeight.w600,
                           shadows: [
                             BoxShadow(
                               offset: const Offset(0, 1),
                               blurRadius: 1,
+                              // The gradient doesn't change with
+                              // brightness, so neither does its shadow.
                               color: context.brand.theme.colors.primaryDark,
                             ),
                           ],

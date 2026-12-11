@@ -34,7 +34,7 @@ class NavigationShell extends StatelessWidget {
                 width: 62,
                 child: FloatingActionButton(
                   foregroundColor: Colors.white,
-                  backgroundColor: context.brand.theme.colors.green1,
+                  backgroundColor: context.brandTheme.colors.green1,
                   onPressed: () {},
                   shape: const CircleBorder(),
                   child: const Icon(Icons.dialpad, size: 31),
@@ -45,7 +45,7 @@ class NavigationShell extends StatelessWidget {
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(color: context.brand.theme.colors.grey2),
+            top: BorderSide(color: context.brandTheme.colors.grey2),
           ),
         ),
         child: NavigationBar(

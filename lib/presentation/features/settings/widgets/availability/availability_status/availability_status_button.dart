@@ -26,7 +26,7 @@ class AvailabilityStatusButton extends StatelessWidget {
 
   (String, FaIconData, Color, Color) _styling(BuildContext context) {
     final strings = context.msg.main.colleagues.status;
-    final colors = context.brand.theme.colors;
+    final colors = context.brandTheme.colors;
 
     if (type == current && isRingingDeviceOffline && type.isOnlineOrSimilar) {
       return (

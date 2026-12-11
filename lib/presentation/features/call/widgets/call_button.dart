@@ -38,7 +38,7 @@ class CallButton extends StatelessWidget {
       builder: (context) {
         return CallButton(
           onPressed: onPressed,
-          backgroundColor: context.brand.theme.colors.green1,
+          backgroundColor: context.brandTheme.colors.green1,
           icon: FontAwesomeIcons.solidPhone,
           heroTag: heroTag,
           constraints: constraints,
@@ -59,7 +59,7 @@ class CallButton extends StatelessWidget {
       builder: (context) {
         return CallButton(
           onPressed: onPressed,
-          backgroundColor: context.brand.theme.colors.red1,
+          backgroundColor: context.brandTheme.colors.red1,
           icon: FontAwesomeIcons.solidPhoneHangup,
           heroTag: heroTag,
           constraints: constraints,
@@ -122,10 +122,13 @@ class CallButton extends StatelessWidget {
           child: FloatingActionButton(
             heroTag: heroTag,
             onPressed: onPressed,
-            foregroundColor: Colors.white,
+            // A white icon on the dark disabled background would look enabled.
+            foregroundColor: onPressed == null && context.brandTheme.isDark
+                ? context.brandTheme.colors.grey1
+                : Colors.white,
             backgroundColor: onPressed != null
                 ? backgroundColor
-                : context.brand.theme.colors.grey3,
+                : context.brandTheme.colors.grey3,
             shape: const CircleBorder(),
             child: FaIcon(
               icon,

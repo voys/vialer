@@ -107,22 +107,30 @@ Future<void> writeBrandValues(Brand brand) async {
 Future<void> writeColorValues(Brand brand) async {
   final builder = createXmlBuilder();
 
-  final colors = brand.colors.toJson();
+  // The dark palette is written with a `dark_` prefix rather than to
+  // values-night, so native screens choose explicitly per color: some, like
+  // the incoming call gradient, keep their light color in dark mode.
+  final palettes = {
+    '': brand.colors.toJson(),
+    'dark_': brand.darkColors.toJson(),
+  };
 
   builder.element(
     'resources',
     nest: () {
-      for (final entry in colors.entries) {
-        final name = StringUtils.camelCaseToLowerUnderscore(entry.key);
-        final value = (entry.value as int).toRadixString(16).toUpperCase();
+      for (final MapEntry(key: prefix, value: colors) in palettes.entries) {
+        for (final entry in colors.entries) {
+          final name = StringUtils.camelCaseToLowerUnderscore(entry.key);
+          final value = (entry.value as int).toRadixString(16).toUpperCase();
 
-        builder.element(
-          'color',
-          attributes: {
-            'name': name,
-          },
-          nest: '#$value',
-        );
+          builder.element(
+            'color',
+            attributes: {
+              'name': '$prefix$name',
+            },
+            nest: '#$value',
+          );
+        }
       }
     },
   );

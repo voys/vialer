@@ -83,7 +83,7 @@ class _CallTransferState extends State<CallTransfer> {
         ' ${mainContext.msg.main.call.ongoing.state.transferToEnd}';
 
     const bottomIconSize = 32.0;
-    final bottomIconColor = mainContext.brand.theme.colors.grey5;
+    final bottomIconColor = mainContext.brandTheme.colors.grey5;
 
     final closeButton = IconButton(
       icon: FaIcon(
@@ -125,7 +125,7 @@ class _CallTransferState extends State<CallTransfer> {
               _dialPadRoute: (context, _) {
                 return T9DialPad(
                   callButtonIcon: FontAwesomeIcons.arrowRightArrowLeft,
-                  callButtonColor: context.brand.theme.colors.green1,
+                  callButtonColor: context.brandTheme.colors.green1,
                   callButtonSemanticsHint:
                       context.msg.main.call.ongoing.actions.transfer.label,
                   onCallButtonPressed: _onDialPadCallButtonPressed,

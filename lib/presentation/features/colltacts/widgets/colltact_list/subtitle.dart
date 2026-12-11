@@ -112,7 +112,7 @@ class ColltactSubtitle extends StatelessWidget {
       child: Text(
         _text(context),
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: context.brand.theme.colors.grey4),
+        style: TextStyle(color: context.brandTheme.colors.grey4),
       ),
     );
   }

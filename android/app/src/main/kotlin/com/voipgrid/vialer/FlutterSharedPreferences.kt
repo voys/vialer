@@ -46,6 +46,13 @@ class FlutterSharedPreferences(private val context: Context) {
             }
         }.apply()
 
+    /**
+     * The `Appearance` setting from Flutter: "system", "light" or "dark". It's stored JSON encoded,
+     * so with quotes.
+     */
+    val appearance: String?
+        get() = prefs.getString(APPEARANCE_KEY, null)?.trim('"')
+
     private var logs
         get() = prefs.getString(LOGS_KEY, "")
         set(value) = prefs.edit().putString(LOGS_KEY, value).apply()
@@ -80,6 +87,7 @@ class FlutterSharedPreferences(private val context: Context) {
         private const val INSTALLATION_ID_KEY = "${KEY_PREFIX}installation_id"
         private const val MIDDLEWARE_REGISTRATION_TOKEN_KEY =
             "${KEY_PREFIX}middleware_registration_token"
+        private const val APPEARANCE_KEY = "${KEY_PREFIX}app_setting_appearance"
     }
 }
 

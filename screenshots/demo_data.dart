@@ -55,6 +55,9 @@ abstract final class DemoData {
     },
   );
 
+  /// Only ever shown as dots, on the login page.
+  static const password = 'demo-password';
+
   static const availability = UserAvailabilityStatus.online;
 
   static const voicemail = VoicemailAccount(

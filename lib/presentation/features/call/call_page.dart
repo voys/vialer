@@ -388,7 +388,7 @@ class _CallHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTextStyle.merge(
       style: TextStyle(
-        color: context.brand.theme.colors.onPrimaryGradient,
+        color: context.brandTheme.colors.onPrimaryGradient,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -416,7 +416,7 @@ class _CallHeader extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(13.5),
-                color: context.brand.theme.colors.primaryGradientStart,
+                color: context.brandTheme.colors.primaryGradientStart,
               ),
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,

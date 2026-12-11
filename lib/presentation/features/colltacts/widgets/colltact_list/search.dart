@@ -62,7 +62,7 @@ class _SearchTextFieldState extends State<SearchTextField> {
           leading: Icon(
             FontAwesomeIcons.magnifyingGlass.data,
             size: 20,
-            color: context.brand.theme.colors.grey4,
+            color: context.brandTheme.colors.grey4,
           ),
           trailing: [
             if (_canClear)
@@ -71,7 +71,7 @@ class _SearchTextFieldState extends State<SearchTextField> {
                 icon: FaIcon(
                   FontAwesomeIcons.xmark,
                   size: 20,
-                  color: context.brand.theme.colors.grey4,
+                  color: context.brandTheme.colors.grey4,
                 ),
               ),
           ],

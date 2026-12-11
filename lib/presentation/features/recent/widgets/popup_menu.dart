@@ -95,7 +95,7 @@ class RecentItemPopupMenu extends StatelessWidget {
       ],
       icon: FaIcon(
         FontAwesomeIcons.ellipsisVertical,
-        color: context.brand.theme.colors.grey1,
+        color: context.brandTheme.colors.grey1,
         size: 16,
       ),
     );

@@ -107,14 +107,14 @@ class _RemoteLoggingSendLogsDialog extends StatelessWidget {
         actions: [
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: context.brand.theme.colors.primary,
+              foregroundColor: context.brandTheme.colors.primary,
             ),
             onPressed: onDenyPressed,
             child: deny,
           ),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: context.brand.theme.colors.primary,
+              foregroundColor: context.brandTheme.colors.primary,
             ),
             onPressed: onConfirmPressed,
             child: confirm,

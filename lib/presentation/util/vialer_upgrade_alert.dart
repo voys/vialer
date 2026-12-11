@@ -41,8 +41,8 @@ class _GentleUpdateReminder extends UpgradeAlertState with Loggable {
       return;
     }
 
-    final backgroundColor = context.brand.theme.colors.buttonBackground;
-    final contentColor = context.brand.theme.colors.raisedColoredButtonText;
+    final backgroundColor = context.brandTheme.colors.buttonBackground;
+    final contentColor = context.brandTheme.colors.raisedColoredButtonText;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

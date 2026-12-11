@@ -141,16 +141,16 @@ class _RingingDeviceButtonState extends State<RingingDeviceButton> {
       icon: FaIcon(
         FontAwesomeIcons.solidTriangleExclamation,
         size: 22,
-        color: context.brand.theme.colors.primaryDark,
+        color: context.brandTheme.colors.primaryDark,
       ),
       label: Text(
         context.msg.main.colleagues.status.aDeviceIsOffline(_text(context)),
         style: TextStyle(
-          color: context.brand.theme.colors.primaryDark,
+          color: context.brandTheme.colors.primaryDark,
           fontSize: 14,
         ),
       ),
-      backgroundColor: context.brand.theme.colors.primaryLight,
+      backgroundColor: context.brandTheme.colors.primaryLight,
       contentPadding: const EdgeInsets.symmetric(vertical: 4),
     );
   }
@@ -182,11 +182,11 @@ class _RingingDeviceButtonState extends State<RingingDeviceButton> {
 
   Color? _backgroundColor(BuildContext context) {
     if (widget.isRingingDeviceOffline && _isCurrentUserDestination) {
-      return context.brand.theme.colors.userAvailabilityBusy;
+      return context.brandTheme.colors.userAvailabilityBusy;
     }
 
     if (!_isAtLeastOneDestinationOnline) {
-      return context.brand.theme.colors.userAvailabilityUnknown;
+      return context.brandTheme.colors.userAvailabilityUnknown;
     }
 
     return null;
@@ -194,11 +194,11 @@ class _RingingDeviceButtonState extends State<RingingDeviceButton> {
 
   Color? _foregroundColor(BuildContext context) {
     if (widget.isRingingDeviceOffline && _isCurrentUserDestination) {
-      return context.brand.theme.colors.userAvailabilityBusyAccent;
+      return context.brandTheme.colors.userAvailabilityBusyAccent;
     }
 
     if (!_isAtLeastOneDestinationOnline) {
-      return context.brand.theme.colors.disabledText;
+      return context.brandTheme.colors.disabledText;
     }
 
     return null;

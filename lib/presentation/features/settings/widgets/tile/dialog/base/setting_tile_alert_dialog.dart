@@ -79,7 +79,7 @@ class _SaveButton<T> extends StatelessWidget {
           ? () => Navigator.of(context).pop(value)
           : null,
       style: TextButton.styleFrom(
-        disabledForegroundColor: context.brand.theme.colors.grey1,
+        disabledForegroundColor: context.brandTheme.colors.grey1,
       ),
     );
   }

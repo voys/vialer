@@ -14,6 +14,7 @@ import 'package:vialer/presentation/features/colltacts/controllers/colleagues/cu
 import 'package:vialer/presentation/features/colltacts/controllers/contacts/cubit.dart';
 import 'package:vialer/presentation/features/colltacts/controllers/cubit.dart';
 import 'package:vialer/presentation/features/colltacts/controllers/shared_contacts/cubit.dart';
+import 'package:vialer/presentation/features/onboarding/controllers/mobile_number/country_field/cubit.dart';
 import 'package:vialer/presentation/features/settings/controllers/cubit.dart';
 import 'package:vialer/presentation/resources/localizations.dart';
 import 'package:vialer/presentation/resources/theme.dart';
@@ -114,6 +115,10 @@ class DemoApp extends StatelessWidget {
                 return cubit;
               },
             ),
+            BlocProvider<CountriesCubit>(
+              lazy: false,
+              create: (_) => CountriesCubit(),
+            ),
             BlocProvider<ColltactsTabsCubit>(
               lazy: false,
               create: (context) => ColltactsTabsCubit(
@@ -126,6 +131,9 @@ class DemoApp extends StatelessWidget {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: _withSystemFontInAppBar(context.brand.theme.themeData),
+            darkTheme: _withSystemFontInAppBar(
+              context.brand.darkTheme.themeData,
+            ),
             locale: locale,
             supportedLocales: [locale],
             localizationsDelegates: const [
