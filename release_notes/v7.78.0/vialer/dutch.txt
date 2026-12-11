@@ -1,0 +1,3 @@
+- De donkere modus is er! Standaard volgt de app je systeeminstelling, maar je kunt dit zelf aanpassen via Profiel > App voorkeuren > Weergave
+- Android: Andere apps kunnen het scherm voor inkomende gesprekken niet meer openen of sluiten
+- Sommige gebruikers worden uitgenodigd om een korte enquête in te vullen over hoe ze contacten gebruiken
