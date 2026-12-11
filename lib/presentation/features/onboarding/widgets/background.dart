@@ -37,13 +37,13 @@ class _BackgroundTriangle extends StatelessWidget {
         _BackgroundShape(
           begin: const Alignment(0.5, 1.2),
           end: const Alignment(-.8, 0),
-          startColor: context.brandTheme.colors.primaryLight,
+          startColor: context.brandTheme.colors.onboardingShape,
           endColor: context.brandTheme.colors.background,
         ),
         _BackgroundShape(
           begin: const Alignment(1.2, -1),
           end: const Alignment(-.5, .4),
-          startColor: _brandShapeColor(context),
+          startColor: context.brandTheme.colors.onboardingAccentShape,
         ),
       ],
     );
@@ -60,13 +60,13 @@ class _BackgroundSplit extends StatelessWidget {
         _BackgroundShape(
           begin: const Alignment(0.5, 0.6),
           end: const Alignment(-.8, .2),
-          startColor: context.brandTheme.colors.primaryLight,
+          startColor: context.brandTheme.colors.onboardingShape,
           endColor: context.brandTheme.colors.background,
         ),
         _BackgroundShape(
           begin: Alignment.topRight,
           end: const Alignment(-1, 2.2),
-          startColor: _brandShapeColor(context),
+          startColor: context.brandTheme.colors.onboardingAccentShape,
         ),
       ],
     );
@@ -83,13 +83,13 @@ class _BackgroundCascading extends StatelessWidget {
         _BackgroundShape(
           begin: const Alignment(-1.2, -.2),
           end: const Alignment(.5, .3),
-          startColor: context.brandTheme.colors.primaryLight,
+          startColor: context.brandTheme.colors.onboardingShape,
           endColor: context.brandTheme.colors.background,
         ),
         _BackgroundShape(
           begin: const Alignment(-1.7, -1.1),
           end: const Alignment(.4, -.5),
-          startColor: _brandShapeColor(context),
+          startColor: context.brandTheme.colors.onboardingAccentShape,
         ),
       ],
     );
@@ -128,11 +128,6 @@ class _BackgroundShape extends StatelessWidget {
     );
   }
 }
-
-/// White content sits on this shape, so it keeps the strong light brand color
-/// in dark mode too.
-Color _brandShapeColor(BuildContext context) =>
-    context.brand.theme.colors.primary;
 
 enum Style {
   triangle,
