@@ -62,6 +62,8 @@ class Colors {
     this.appBarForeground = 0xFFFFFFFF,
     int? appBarBackground,
     int? notificationBackground,
+    int? onboardingShape,
+    int? onboardingAccentShape,
     this.userAvailabilityAvailable = 0xFFACF5A6,
     this.userAvailabilityAvailableAccent = 0xFF046614,
     this.userAvailabilityAvailableAvatar = 0xFF63E06F,
@@ -85,7 +87,9 @@ class Colors {
        buttonBackground = buttonBackground ?? primaryLight,
        buttonShade = buttonShade ?? primary,
        appBarBackground = appBarBackground ?? primary,
-       notificationBackground = notificationBackground ?? primary;
+       notificationBackground = notificationBackground ?? primary,
+       onboardingShape = onboardingShape ?? primaryLight,
+       onboardingAccentShape = onboardingAccentShape ?? primary;
 
   /// The dark mode counterpart of the default constructor.
   ///
@@ -138,6 +142,8 @@ class Colors {
     int? appBarForeground,
     int? appBarBackground,
     int? notificationBackground,
+    int? onboardingShape,
+    int? onboardingAccentShape,
     this.userAvailabilityAvailable = 0xFF1C4422,
     this.userAvailabilityAvailableAccent = 0xFF8EE59A,
     this.userAvailabilityAvailableAvatar = 0xFF63E06F,
@@ -162,7 +168,11 @@ class Colors {
        raisedColoredButtonText = raisedColoredButtonText ?? onPrimary,
        appBarForeground = appBarForeground ?? primaryDark,
        appBarBackground = appBarBackground ?? primaryLight,
-       notificationBackground = notificationBackground ?? primary;
+       notificationBackground = notificationBackground ?? primary,
+       onboardingShape = onboardingShape ?? primaryLight,
+       // White content sits on this shape, so it keeps the strong light brand
+       // color, like the gradients.
+       onboardingAccentShape = onboardingAccentShape ?? primaryGradientStart;
 
   /// Defaults should be left as-is.
   const Colors.vialer({
@@ -252,6 +262,10 @@ class Colors {
         splashScreen: 0xFF3A2212,
         primaryGradientStart: 0xFFFF8213,
         primaryGradientEnd: 0xFFE94E1B,
+        // Warm charcoal: dark enough for the titles and text that sit on it.
+        onboardingShape: 0xFF2F2621,
+        // Toned down from the brand orange, still 4.5:1 for white text.
+        onboardingAccentShape: 0xFFB85A30,
       );
 
   /// Follows the dark tokens of the Voys design system, toned down for less
@@ -384,6 +398,13 @@ class Colors {
   /// Name should not be changed, this color is expected by
   /// the Android Phone Lib.
   final int notificationBackground;
+
+  /// The softer of the two shapes in the onboarding background.
+  final int onboardingShape;
+
+  /// The stronger of the two shapes in the onboarding background, which
+  /// white content sits on.
+  final int onboardingAccentShape;
 
   final int userAvailabilityAvailable;
   final int userAvailabilityAvailableAccent;
