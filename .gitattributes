@@ -1,0 +1,7 @@
+widgetbook/** gitlab-generated
+test/** gitlab-generated
+integration_test/** gitlab-generated
+
+pubspec.lock gitlab-generated
+Podfile.lock gitlab-generated
+Package.resolved gitlab-generated
