@@ -7,6 +7,7 @@
 #   utils/bin/screenshots --brand=voys       one brand
 #   utils/bin/screenshots --platform=ios     only the iOS or Android sets
 #   utils/bin/screenshots --language=en,nl   only these languages
+#   utils/bin/screenshots --appearance=dark  light, dark or both (light,dark)
 #   utils/bin/screenshots --collages-only    only the collages, in English
 #
 # The options can be combined. It needs macOS, as the iOS sets are set in San
@@ -19,6 +20,7 @@ cd "$(dirname "$0")/../.."
 BRANDS="vialer voys verbonden annabel"
 PLATFORMS="ios android"
 LANGUAGES=""
+APPEARANCES="light"
 SETS=""
 
 for argument in "$@"; do
@@ -26,6 +28,7 @@ for argument in "$@"; do
         --brand=*) BRANDS="${argument#*=}" ;;
         --platform=*) PLATFORMS="${argument#*=}" ;;
         --language=*) LANGUAGES="${argument#*=}" ;;
+        --appearance=*) APPEARANCES="${argument#*=}" ;;
         # The collages are made from the bare screens, so only those are
         # rendered, in one language unless --language says otherwise.
         --collages-only) SETS="raw_iphone_6.9in,raw_android_phone" ;;
@@ -64,6 +67,7 @@ for brand in $BRANDS; do
             --dart-define-from-file="brands/$brand.json" \
             --dart-define=PLATFORM="$platform" \
             --dart-define=LANGUAGES="$LANGUAGES" \
+            --dart-define=APPEARANCES="$APPEARANCES" \
             --dart-define=SETS="$SETS"
     done
 done

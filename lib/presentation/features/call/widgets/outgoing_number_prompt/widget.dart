@@ -30,7 +30,7 @@ class OutgoingNumberPrompt extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(outgoingNumberSelectionProvider);
 
-    final textStyle = TextStyle(color: context.colors.userAvailabilityOffline);
+    final textStyle = TextStyle(color: context.colors.textPrimary);
 
     return Theme(
       data: Theme.of(context).copyWith(

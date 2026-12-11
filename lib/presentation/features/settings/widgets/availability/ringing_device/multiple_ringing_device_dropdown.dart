@@ -149,7 +149,7 @@ class _DestinationDropdownItem extends StatelessWidget {
               child: FaIcon(
                 FontAwesomeIcons.solidTriangleExclamation,
                 size: 16,
-                color: context.brand.theme.colors.red1,
+                color: context.brandTheme.colors.red1,
               ),
             ),
           Flexible(
@@ -172,7 +172,7 @@ class _LoadingDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LoadingSpinnerDropdown(
-      color: context.brand.theme.colors.userAvailabilityUnknownAccent,
+      color: context.brandTheme.colors.userAvailabilityUnknownAccent,
     );
   }
 }

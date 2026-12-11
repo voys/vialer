@@ -70,7 +70,7 @@ class _InfoPageState extends State<InfoPage> {
                         data: IconTheme.of(context)
                             .copyWith(size: 54)
                             .copyWith(
-                              color: context.brand.theme.colors.primary,
+                              color: context.brandTheme.colors.primary,
                             ),
                         child: widget.icon,
                       ),
@@ -84,17 +84,16 @@ class _InfoPageState extends State<InfoPage> {
                           minFontSize: 28,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: context.brand.theme.colors.primary,
+                            color: context.brandTheme.colors.primary,
                           ),
                           textAlign: TextAlign.center,
                         ),
                       ),
                     ),
-                    DefaultTextStyle(
+                    DefaultTextStyle.merge(
                       style: TextStyle(
                         fontSize: 18,
-                        color:
-                            context.brand.theme.colors.userAvailabilityOffline,
+                        color: context.brandTheme.colors.textPrimary,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.only(

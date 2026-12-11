@@ -26,8 +26,8 @@ class GroupHeader extends StatelessWidget {
           group,
           style: TextStyle(
             color: context.isIOS
-                ? context.brand.theme.colors.grey1
-                : context.brand.theme.colors.grey5,
+                ? context.brandTheme.colors.grey1
+                : context.brandTheme.colors.grey5,
             fontSize: 16,
             fontWeight: context.isIOS ? FontWeight.normal : FontWeight.bold,
           ),

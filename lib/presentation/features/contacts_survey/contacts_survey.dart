@@ -288,17 +288,17 @@ class _ContactsSurveyDialogState extends State<ContactsSurveyDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.brand.theme.colors;
+    final colors = context.brandTheme.colors;
     final isFinished = _page == _Page.thankYou;
 
     // The app theme doesn't set a color scheme, so without this the radio
-    // buttons, filled button and focused text fields use Material's default
-    // purple instead of the brand color.
+    // buttons and focused text fields use Material's default purple instead
+    // of the brand color.
     return Theme(
       data: theme.copyWith(
         colorScheme: theme.colorScheme.copyWith(
           primary: colors.primary,
-          onPrimary: colors.raisedColoredButtonText,
+          onPrimary: colors.onPrimary,
         ),
       ),
       child: PopScope(
@@ -481,7 +481,7 @@ class _StepBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.brand.theme.colors;
+    final colors = context.brandTheme.colors;
 
     return Semantics(
       label: isOnQuestion
@@ -575,6 +575,9 @@ class _PageLayoutState extends State<_PageLayout> {
           child: FilledButtonTheme(
             data: FilledButtonThemeData(
               style: FilledButton.styleFrom(
+                backgroundColor: context.brandTheme.colors.buttonBackground,
+                foregroundColor:
+                    context.brandTheme.colors.raisedColoredButtonText,
                 minimumSize: const Size.fromHeight(48),
               ),
             ),
@@ -603,7 +606,7 @@ class _Intro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.msg.main.survey;
-    final grey = context.brand.theme.colors.grey4;
+    final grey = context.brandTheme.colors.grey4;
     final declineStyle = TextButton.styleFrom(foregroundColor: grey);
 
     return _PageLayout(
@@ -664,7 +667,7 @@ class _Intro extends StatelessWidget {
             Container(
               width: 1,
               height: 16,
-              color: context.brand.theme.colors.grey1,
+              color: context.brandTheme.colors.grey1,
             ),
             Flexible(
               child: TextButton(
@@ -958,7 +961,7 @@ class _ThankYouState extends State<_ThankYou>
   @override
   Widget build(BuildContext context) {
     final finished = context.msg.main.survey.finished;
-    final colors = context.brand.theme.colors;
+    final colors = context.brandTheme.colors;
 
     return Stack(
       key: _stackKey,

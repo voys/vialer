@@ -14,6 +14,11 @@ class SuggestionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The dark primary is light, so the tint behind its text must be fainter.
+    final tintAlpha = Theme.of(context).brightness == Brightness.dark
+        ? 0.2
+        : 0.4;
+
     return InputChip(
       label: Row(
         mainAxisSize: MainAxisSize.min,
@@ -30,10 +35,12 @@ class SuggestionChip extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.4),
+      backgroundColor: Theme.of(context).primaryColor.withValues(
+        alpha: tintAlpha,
+      ),
       shape: StadiumBorder(
         side: BorderSide(
-          color: Theme.of(context).primaryColor.withValues(alpha: 0.4),
+          color: Theme.of(context).primaryColor.withValues(alpha: tintAlpha),
           width: 0,
         ),
       ),

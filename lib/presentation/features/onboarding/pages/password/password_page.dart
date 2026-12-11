@@ -118,7 +118,7 @@ class _PasswordPageState extends State<PasswordPage>
                                     ? FontAwesomeIcons.eyeSlash
                                     : FontAwesomeIcons.eye)
                                 .data,
-                            color: context.brand.theme.colors.infoText,
+                            color: context.brandTheme.colors.infoText,
                             size: 16,
                           ),
                           onPressed: _toggleHidePassword,

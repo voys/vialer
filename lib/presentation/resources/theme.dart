@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Colors;
 
 // We export this so you only need one
-// import for accessing `context.brand.theme.colors`.
+// import for accessing `context.brandTheme.colors`.
 export '../util/brand.dart';
 export 'theme/brand_theme.dart';
 

@@ -64,7 +64,7 @@ Future<void> main(List<String> args) async {
         (jsonDecode(response.body) as Map<String, dynamic>)['url'] as String;
   }
 
-  // Named collage_<brand>_<platform>.png.
+  // Named collage_<brand>_<platform>[_dark].png.
   final rendered = {for (final name in images.keys) name.split('_')[1]};
   final brands = [
     ..._brandOrder.where(rendered.contains),
@@ -109,17 +109,19 @@ Future<void> main(List<String> args) async {
 }
 
 bool _isCollage(String fileName) =>
-    RegExp(r'^collage_[a-z]+_(ios|android)\.png$').hasMatch(fileName);
+    RegExp(r'^collage_[a-z]+_(ios|android)(_dark)?\.png$').hasMatch(fileName);
 
-/// The brand's collages, folded away so the comment stays short.
+/// The brand's collages, folded away so the comment stays short. Each dark
+/// collage follows its light one, to compare them.
 String _section(String brand, Map<String, String> images) {
   final collages = [
     for (final (platform, label) in const [
       ('ios', 'iOS'),
       ('android', 'Android'),
     ])
-      if (images['collage_${brand}_$platform.png'] case final url?)
-        '![$brand $label]($url)',
+      for (final (suffix, appearance) in const [('', ''), ('_dark', ' dark')])
+        if (images['collage_${brand}_$platform$suffix.png'] case final url?)
+          '![$brand $label$appearance]($url)',
   ];
 
   return '<details><summary>$brand</summary>\n\n'

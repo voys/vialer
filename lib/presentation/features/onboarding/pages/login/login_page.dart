@@ -244,7 +244,7 @@ class _LoginPageState extends State<LoginPage>
                                 _hidePassword
                                     ? FontAwesomeIcons.eyeSlash
                                     : FontAwesomeIcons.eye,
-                                color: context.brand.theme.colors.infoText,
+                                color: context.brandTheme.colors.infoText,
                                 size: 16,
                                 key: ValueKey(_hidePassword),
                               ),
@@ -301,8 +301,11 @@ class _LoginPageState extends State<LoginPage>
                                                     .onboarding
                                                     .button
                                                     .login,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
+                                                style: TextStyle(
+                                                  color: context
+                                                      .brandTheme
+                                                      .colors
+                                                      .raisedColoredButtonText,
                                                 ),
                                               )
                                             : PlatformText(
@@ -312,8 +315,11 @@ class _LoginPageState extends State<LoginPage>
                                                     .login
                                                     .button
                                                     .loggingIn,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
+                                                style: TextStyle(
+                                                  color: context
+                                                      .brandTheme
+                                                      .colors
+                                                      .raisedColoredButtonText,
                                                 ),
                                               ),
                                       );
@@ -334,7 +340,7 @@ class _LoginPageState extends State<LoginPage>
                                       .button
                                       .forgotPassword,
                                   style: TextStyle(
-                                    color: context.brand.theme.colors.primary,
+                                    color: context.brandTheme.colors.primary,
                                   ),
                                 ),
                               ),
@@ -348,11 +354,8 @@ class _LoginPageState extends State<LoginPage>
                                     context.brand.appName,
                                   ),
                                   style: TextStyle(
-                                    color: context
-                                        .brand
-                                        .theme
-                                        .colors
-                                        .userAvailabilityOffline,
+                                    color:
+                                        context.brandTheme.colors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -361,11 +364,7 @@ class _LoginPageState extends State<LoginPage>
                               child: PlatformText(
                                 context.msg.main.settings.privacyPolicy,
                                 style: TextStyle(
-                                  color: context
-                                      .brand
-                                      .theme
-                                      .colors
-                                      .userAvailabilityOffline,
+                                  color: context.brandTheme.colors.textPrimary,
                                 ),
                               ),
                             ),

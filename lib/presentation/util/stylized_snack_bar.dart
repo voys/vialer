@@ -15,9 +15,9 @@ void showSnackBar(
   bool excludeSemantics = false,
 }) {
   backgroundColor =
-      backgroundColor ?? context.brand.theme.colors.buttonBackground;
+      backgroundColor ?? context.brandTheme.colors.buttonBackground;
   contentColor =
-      contentColor ?? context.brand.theme.colors.raisedColoredButtonText;
+      contentColor ?? context.brandTheme.colors.raisedColoredButtonText;
 
   (scaffoldMessengerState ?? ScaffoldMessenger.of(context)).showSnackBar(
     SnackBar(

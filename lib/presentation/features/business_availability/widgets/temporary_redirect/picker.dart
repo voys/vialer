@@ -206,7 +206,7 @@ class _TemporaryRedirectPickerState extends State<TemporaryRedirectPicker> {
                       ],
                     ),
                     style: TextStyle(
-                      color: context.brand.theme.colors.red1,
+                      color: context.brandTheme.colors.red1,
                     ),
                   ),
                 ],

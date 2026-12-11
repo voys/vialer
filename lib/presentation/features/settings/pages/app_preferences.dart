@@ -10,7 +10,9 @@ import 'package:vialer/presentation/resources/theme.dart';
 import '../../../../../data/models/user/settings/call_setting.dart';
 import '../controllers/cubit.dart';
 import '../widgets/tile/always_show_caller_name_in_recents.dart';
+import '../widgets/tile/appearance.dart';
 import '../widgets/tile/category/advanced_settings.dart';
+import '../widgets/tile/category/appearance.dart';
 import '../widgets/tile/category/audio.dart';
 import '../widgets/tile/category/calling.dart';
 import '../widgets/tile/category/debug.dart';
@@ -75,6 +77,11 @@ class AppPreferencesSubPage extends StatelessWidget {
                       UsePhoneRingtoneTile(user),
                     ],
                   ),
+                AppearanceCategory(
+                  children: [
+                    AppearanceTile(user),
+                  ],
+                ),
                 DebugCategory(
                   children: [
                     RemoteLoggingTile(user),

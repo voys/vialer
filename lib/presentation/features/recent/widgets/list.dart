@@ -93,7 +93,7 @@ class _RecentCallsListState extends State<RecentCallsList>
     return RefreshIndicator(
       key: widget.manualRefresher._key,
       onRefresh: widget.onRefresh,
-      color: context.brand.theme.colors.primary,
+      color: context.brandTheme.colors.primary,
       child: ConditionalPlaceholder(
         showPlaceholder: widget.callRecords.isEmpty || widget.isLoadingInitial,
         placeholder: widget.isLoadingInitial

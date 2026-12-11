@@ -63,7 +63,7 @@ class _CallProblemButton extends StatelessWidget {
         alignment: Alignment.centerLeft,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         side: BorderSide(
-          color: context.brand.theme.colors.primary.withValues(alpha: 0.12),
+          color: context.brandTheme.colors.primary.withValues(alpha: 0.12),
         ),
       ),
       child: FittedBox(
@@ -72,7 +72,7 @@ class _CallProblemButton extends StatelessWidget {
           _text(context),
           textAlign: TextAlign.start,
           style: TextStyle(
-            color: context.brand.theme.colors.grey6,
+            color: context.brandTheme.colors.grey6,
           ),
         ),
       ),

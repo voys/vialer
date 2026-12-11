@@ -47,7 +47,7 @@ class ErrorAlert extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.4),
                   border: Border(
                     top: BorderSide(
-                      color: context.brand.theme.colors.errorContent,
+                      color: context.brandTheme.colors.errorContent,
                       width: 3,
                     ),
                   ),
@@ -66,7 +66,7 @@ class ErrorAlert extends StatelessWidget {
                         child: FaIcon(
                           FontAwesomeIcons.exclamation,
                           size: 12,
-                          color: context.brand.theme.colors.errorContent,
+                          color: context.brandTheme.colors.errorContent,
                         ),
                       ),
                     ),

@@ -8,6 +8,7 @@ utils/bin/screenshots                    # every brand, platform and language
 utils/bin/screenshots --brand=voys       # one brand
 utils/bin/screenshots --platform=ios     # only the iOS or Android sets
 utils/bin/screenshots --language=en,nl   # only these languages
+utils/bin/screenshots --appearance=dark  # light (the default), dark or light,dark
 utils/bin/screenshots --collages-only    # only the collages, in English
 ```
 
@@ -16,6 +17,8 @@ zipped in `screenshots/screenshots.zip`. Each store size comes framed on the
 brand's colour, and as a `raw_` set of the bare screen at the size the store
 expects. Each brand also gets `collage_<brand>_ios.png` and
 `collage_<brand>_android.png`, every bare screen of that platform on one image.
+With `--appearance=dark` they come in dark mode too, in `<set>_dark/` and
+`collage_<brand>_<platform>_dark.png`.
 
 It needs macOS: the iOS sets are set in San Francisco, read from
 `/System/Library/Fonts`, and the Android sets in the Roboto that comes with the
@@ -46,7 +49,9 @@ are published. Every mobile number is the one fake number, `+31612345678`.
 The app's text comes from its own translations, in every language it supports.
 
 A screenshot can tap or type once its screen has settled, with `then`, for
-what is only reached that way, such as a dialog.
+what is only reached that way, such as a dialog or a settings sub page. One
+that only exists on one platform, such as the Android permissions in the
+onboarding, names it with `platform`.
 
 Text whose style names no font family, such as a `RichText` without a style,
 draws as boxes: a device falls back to its system font there, but `flutter

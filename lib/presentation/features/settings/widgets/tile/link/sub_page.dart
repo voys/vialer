@@ -48,13 +48,13 @@ class SubPageLinkTile extends StatelessWidget {
                   width: 36,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: context.brand.theme.colors.grey3,
+                    color: context.brandTheme.colors.grey3,
                   ),
                   alignment: Alignment.center,
                   child: FaIcon(
                     icon,
                     size: 16,
-                    color: context.brand.theme.colors.grey6,
+                    color: context.brandTheme.colors.grey6,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -66,7 +66,7 @@ class SubPageLinkTile extends StatelessWidget {
             ),
             FaIcon(
               FontAwesomeIcons.angleRight,
-              color: context.brand.theme.colors.grey4,
+              color: context.brandTheme.colors.grey4,
             ),
           ],
         ),

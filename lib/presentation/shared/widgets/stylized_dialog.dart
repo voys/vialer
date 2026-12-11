@@ -2,6 +2,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/survey/widgets/big_header.dart';
+import '../../resources/theme.dart';
 
 class StylizedDialog extends StatelessWidget {
   StylizedDialog({
@@ -35,7 +36,7 @@ class StylizedDialog extends StatelessWidget {
         icon: FaIcon(
           headerIcon,
           size: 50,
-          color: Colors.white.withValues(alpha: 0.2),
+          color: context.brandTheme.colors.onPrimary.withValues(alpha: 0.2),
         ),
         text: Column(
           children: [

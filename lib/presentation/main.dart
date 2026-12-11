@@ -9,6 +9,9 @@ import 'package:vialer/presentation/util/global_bloc_provider.dart';
 import 'package:vialer/presentation/util/screen_reader.dart';
 
 import '../data/models/event/event_bus.dart';
+import '../data/models/user/settings/app_setting.dart';
+import '../data/models/user/settings/appearance.dart';
+import '../data/models/user/settings/setting_changed.dart';
 import '../data/repositories/env.dart';
 import '../data/repositories/error_tracking/error_tracking_repository.dart';
 import '../dependency_locator.dart';
@@ -25,6 +28,7 @@ import '../domain/usecases/remote_logging/enable_remote_logging_if_needed.dart';
 import '../domain/usecases/user/get_stored_user.dart';
 import '../domain/usecases/user/set_is_using_screen_reader.dart';
 import '../domain/usecases/user/settings/disable_advanced_voip_logging.dart';
+import '../domain/usecases/user/settings/get_appearance.dart';
 import 'features/main_page.dart';
 import 'resources/localizations.dart';
 import 'resources/theme.dart';
@@ -83,11 +87,24 @@ class _AppState extends State<App> {
 
   final _setIsUsingScreenReader = SetIsUsingScreenReader();
 
+  late Appearance _appearance = GetAppearance()();
+  late final StreamSubscription<SettingChangedEvent> _appearanceSubscription;
+
   @override
   void initState() {
     super.initState();
     _listenForEvents();
+    _appearanceSubscription = _eventBus.onSettingChange(
+      AppSetting.appearance,
+      (_, appearance) => setState(() => _appearance = appearance),
+    );
     LogoutOnIncompleteOnboarding()();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_appearanceSubscription.cancel());
+    super.dispose();
   }
 
   @override
@@ -112,6 +129,12 @@ class _AppState extends State<App> {
                 navigatorKey: _navigatorKey,
                 title: context.brand.appName,
                 theme: context.brand.theme.themeData,
+                darkTheme: context.brand.darkTheme.themeData,
+                themeMode: switch (_appearance) {
+                  Appearance.system => ThemeMode.system,
+                  Appearance.light => ThemeMode.light,
+                  Appearance.dark => ThemeMode.dark,
+                },
                 initialRoute: _initialRoute,
                 routes: Routes.mapped,
                 localizationsDelegates: const [

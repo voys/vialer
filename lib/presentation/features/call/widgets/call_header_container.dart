@@ -24,7 +24,7 @@ class CallHeaderContainer extends StatelessWidget {
       },
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: context.brand.theme.primaryGradient,
+          gradient: context.brandTheme.primaryGradient,
         ),
         child: child,
       ),

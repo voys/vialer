@@ -19,9 +19,11 @@ class SettingsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = solid ? Colors.white : context.brand.theme.colors.primary;
+    final textColor = solid
+        ? context.brandTheme.colors.raisedColoredButtonText
+        : context.brandTheme.colors.primary;
     final backgroundColor = solid
-        ? context.brand.theme.colors.primary
+        ? context.brandTheme.colors.buttonBackground
         : Colors.transparent;
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
@@ -29,7 +31,7 @@ class SettingsButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         side: BorderSide(
-          color: context.brand.theme.colors.primary.withValues(alpha: 0.12),
+          color: context.brandTheme.colors.primary.withValues(alpha: 0.12),
         ),
       ),
       onPressed: onPressed,
@@ -49,7 +51,7 @@ class SettingsButton extends StatelessWidget {
               text,
               maxLines: 1,
               style: TextStyle(
-                color: solid ? Colors.white : textColor,
+                color: textColor,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

@@ -125,7 +125,7 @@ class _QuestionHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: context.brand.theme.colors.primary,
+        color: context.brandTheme.colors.primary,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(4),
           topRight: Radius.circular(4),
@@ -134,9 +134,9 @@ class _QuestionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
       child: Text(
         context.msg.main.survey.question.title(index + 1, total),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
-          color: Colors.white,
+          color: context.brandTheme.colors.onPrimary,
         ),
       ),
     );
@@ -183,8 +183,8 @@ class _Choice extends StatelessWidget {
               color: highlighted ? Theme.of(context).primaryColor : null,
               border: Border.all(
                 color: highlighted
-                    ? context.brand.theme.colors.grey4.withValues(alpha: 0)
-                    : context.brand.theme.colors.grey4,
+                    ? context.brandTheme.colors.grey4.withValues(alpha: 0)
+                    : context.brandTheme.colors.grey4,
               ),
             ),
             padding: const EdgeInsets.all(12),
@@ -192,7 +192,7 @@ class _Choice extends StatelessWidget {
               duration: duration,
               curve: curve,
               style: DefaultTextStyle.of(context).style.copyWith(
-                color: highlighted ? Colors.white : null,
+                color: highlighted ? context.brandTheme.colors.onPrimary : null,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),

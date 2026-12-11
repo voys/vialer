@@ -224,7 +224,7 @@ class _ContentState extends State<_Content> with TickerProviderStateMixin {
                     bottom: 8,
                   ),
                   labelColor: Theme.of(context).primaryColor,
-                  unselectedLabelColor: context.brand.theme.colors.grey1,
+                  unselectedLabelColor: context.brandTheme.colors.grey1,
                   indicatorColor: Theme.of(context).primaryColor,
                   indicatorSize: TabBarIndicatorSize.label,
                   tabs: [

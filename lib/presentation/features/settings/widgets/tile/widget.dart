@@ -81,7 +81,7 @@ class SettingTile extends StatelessWidget {
                 padding: padding.copyWith(top: 8, bottom: 16),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(
-                    color: context.brand.theme.colors.grey4,
+                    color: context.brandTheme.colors.grey4,
                     fontSize: 14,
                   ),
                   child: description!,

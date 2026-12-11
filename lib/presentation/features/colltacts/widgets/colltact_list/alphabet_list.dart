@@ -206,7 +206,7 @@ class _SideLetter extends StatelessWidget {
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.w500,
-            color: context.brand.theme.colors.grey5,
+            color: context.brandTheme.colors.grey5,
           ),
         ),
       ),

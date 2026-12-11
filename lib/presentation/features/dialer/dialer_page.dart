@@ -134,7 +134,7 @@ class _DialerPageState extends State<DialerPage>
                     ],
                   ),
                   child: T9DialPad(
-                    callButtonColor: context.brand.theme.colors.green1,
+                    callButtonColor: context.brandTheme.colors.green1,
                     callButtonIcon: FontAwesomeIcons.solidPhone,
                     callButtonSemanticsHint: context.msg.generic.button.call,
                     onCallButtonPressed: state is CanCall

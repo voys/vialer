@@ -86,7 +86,7 @@ class CountryFlagFieldState<T extends CountryFlagField> extends State<T> {
                 padding: const EdgeInsets.only(right: 6),
                 child: VerticalDivider(
                   thickness: 1,
-                  color: context.brand.theme.colors.grey1,
+                  color: context.brandTheme.colors.grey1,
                 ),
               ),
             ],

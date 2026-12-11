@@ -113,7 +113,7 @@ class CountryTextFieldPrefix extends StatelessWidget {
             )
           : Icon(
               context.brand.icon,
-              color: context.brand.theme.colors.primary,
+              color: context.brandTheme.colors.primary,
               size: iconSize,
             ),
     );

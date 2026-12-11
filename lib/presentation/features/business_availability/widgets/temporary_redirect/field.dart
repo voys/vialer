@@ -18,14 +18,14 @@ class Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final boxDecoration = context.brand.theme.fieldBoxDecoration;
+    final boxDecoration = context.brandTheme.fieldBoxDecoration;
     final borderRadius =
-        context.brand.theme.fieldBorderRadius - BorderRadius.circular(1);
+        context.brandTheme.fieldBorderRadius - BorderRadius.circular(1);
     return DecoratedBox(
       decoration: !hasError
           ? boxDecoration
           : boxDecoration.copyWith(
-              border: Border.all(color: context.brand.theme.colors.red1),
+              border: Border.all(color: context.brandTheme.colors.red1),
             ),
       child: Material(
         borderRadius: borderRadius,

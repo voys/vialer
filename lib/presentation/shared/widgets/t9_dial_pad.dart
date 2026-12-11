@@ -229,7 +229,7 @@ class _DialerPrimaryButton extends StatelessWidget {
         onPressed: onPressed,
         backgroundColor: onPressed != null
             ? color
-            : context.brand.theme.colors.grey3,
+            : context.brandTheme.colors.grey3,
         icon: icon,
         constraints: BoxConstraints(
           minWidth: minSize,

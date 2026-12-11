@@ -36,7 +36,7 @@ class RestrictedPermissionWarning extends StatelessWidget {
                   Text(
                     strings.title,
                     style: TextStyle(
-                      color: context.colors.userAvailabilityOffline,
+                      color: context.colors.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vialer/data/API/resgate/resgate.dart';
+import 'package:vialer/data/models/calling/outgoing_number/outgoing_number.dart';
 import 'package:vialer/data/models/calling/voip/destination.dart';
 import 'package:vialer/data/models/colltacts/contact_populator.dart';
 import 'package:vialer/data/models/user/settings/call_setting.dart';
@@ -10,7 +11,10 @@ import 'package:vialer/data/repositories/call_records/personal/recent_call_repos
 import 'package:vialer/data/repositories/clipboard/clipboard_repository.dart';
 import 'package:vialer/data/repositories/colltacts/contact_repository.dart';
 import 'package:vialer/data/repositories/colltacts/shared_contacts/shared_contacts_repository.dart';
+import 'package:vialer/data/repositories/env.dart';
 import 'package:vialer/data/repositories/legacy/storage.dart';
+import 'package:vialer/data/repositories/onboarding/country_repository.dart';
+import 'package:vialer/data/repositories/phone_numbers/phone_number_repository.dart';
 import 'package:vialer/data/repositories/user/connectivity/connectivity.dart';
 import 'package:vialer/data/repositories/user/permissions/permission_repository.dart';
 import 'package:vialer/data/repositories/user/settings/settings_repository.dart';
@@ -57,15 +61,26 @@ Future<void> setUpDemoDependencies() async {
     ..registerSingleton<PermissionRepository>(DemoPermissionRepository())
     ..registerSingleton<ConnectivityRepository>(DemoConnectivityRepository())
     ..registerSingleton<ClipboardRepository>(DemoClipboardRepository())
-    ..registerSingleton<Resgate>(DemoResgate());
+    ..registerSingleton<Resgate>(DemoResgate())
+    ..registerSingleton<PhoneNumberRepository>(DemoPhoneNumberRepository())
+    ..registerSingleton<CountryRepository>(DemoCountryRepository())
+    ..registerSingleton<EnvRepository>(
+      DemoEnvRepository(dependencyLocator<EnvRepository>()),
+    );
 
   dependencyLocator<StorageRepository>()
     ..user = DemoData.user
     ..hasCompletedOnboarding = true
     ..availableDestinations = DemoData.destinations;
-  await dependencyLocator<SettingsRepository>().change(
+  final settings = dependencyLocator<SettingsRepository>();
+  await settings.change(
     CallSetting.destination,
     DemoData.appAccount.identifier,
+  );
+  await settings.change(CallSetting.mobileNumber, fakeMobileNumber);
+  await settings.change(
+    CallSetting.outgoingNumber,
+    const OutgoingNumber.unsuppressed(fakeMobileNumber),
   );
 
   // Secure storage has no plugin here, so the credentials go back into the

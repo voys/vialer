@@ -39,7 +39,7 @@ class _CallDetailsBottomSheetState extends State<CallDetailsBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = 24 + MediaQuery.of(context).viewInsets.bottom;
-    final subtitleColor = context.brand.theme.colors.grey4;
+    final subtitleColor = context.brandTheme.colors.grey4;
     final strings = context.msg.main.recent.list.item.popupMenu;
     final callParties = widget.callRecord.callPartyRows(context);
     final isUpsell = widget.callRecord.shouldShowAiUpsell;
@@ -106,7 +106,7 @@ class _CallHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitleColor = context.brand.theme.colors.grey4;
+    final subtitleColor = context.brandTheme.colors.grey4;
     final subtitleStyle = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: subtitleColor);
@@ -185,7 +185,7 @@ class _AiSummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitleColor = context.brand.theme.colors.grey4;
+    final subtitleColor = context.brandTheme.colors.grey4;
 
     return Flexible(
       child: Padding(
@@ -193,7 +193,7 @@ class _AiSummarySection extends StatelessWidget {
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: context.brand.theme.colors.grey3,
+            color: context.brandTheme.colors.grey3,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
@@ -256,7 +256,7 @@ class _CallPartyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitleColor = context.brand.theme.colors.grey4;
+    final subtitleColor = context.brandTheme.colors.grey4;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

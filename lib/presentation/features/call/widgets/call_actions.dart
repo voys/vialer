@@ -342,8 +342,8 @@ class _ActionButtonState extends State<_ActionButton> {
             child: Material(
               shape: const CircleBorder(),
               color: _active
-                  ? context.brand.theme.colors.primary
-                  : context.brand.theme.colors.primary.withValues(alpha: 0),
+                  ? context.brandTheme.colors.primary
+                  : context.brandTheme.colors.primary.withValues(alpha: 0),
               child: InkResponse(
                 onTap: _enabled ? _onPressed : null,
                 containedInkWell: _active,
@@ -378,15 +378,15 @@ class _ActionButtonState extends State<_ActionButton> {
   }
 
   Color _pickTextColor(BuildContext context) => _enabled
-      ? context.brand.theme.colors.grey6
-      : context.brand.theme.colors.grey2;
+      ? context.brandTheme.colors.grey6
+      : context.brandTheme.colors.grey2;
 
   Color _pickIconColor(BuildContext context) {
-    if (_active) return context.brand.theme.colors.onPrimary;
+    if (_active) return context.brandTheme.colors.onPrimary;
 
-    if (!_enabled) return context.brand.theme.colors.grey2;
+    if (!_enabled) return context.brandTheme.colors.grey2;
 
-    return context.brand.theme.colors.grey6;
+    return context.brandTheme.colors.grey6;
   }
 }
 
@@ -560,7 +560,7 @@ class _DialPad extends StatelessWidget {
                   child: FaIcon(
                     FontAwesomeIcons.xmark,
                     size: 32,
-                    color: context.brand.theme.colors.grey5,
+                    color: context.brandTheme.colors.grey5,
                   ),
                 ),
               ),
