@@ -132,7 +132,7 @@ class OnboardingPageState extends State<OnboardingPage> {
                   style: state.currentStep.asBackgroundStyle(),
                   child: PopScope(
                     onPopInvokedWithResult: (_, _) async => _backward(context),
-                    child: DefaultTextStyle.merge(
+                    child: DefaultTextStyle(
                       style: TextStyle(
                         color: context.brandTheme.colors.textPrimary,
                       ),

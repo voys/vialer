@@ -90,7 +90,7 @@ class _InfoPageState extends State<InfoPage> {
                         ),
                       ),
                     ),
-                    DefaultTextStyle.merge(
+                    DefaultTextStyle(
                       style: TextStyle(
                         fontSize: 18,
                         color: context.brandTheme.colors.textPrimary,
