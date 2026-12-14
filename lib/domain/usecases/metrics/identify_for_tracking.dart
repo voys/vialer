@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:dartx/dartx.dart';
 import 'package:recase/recase.dart';
@@ -42,6 +43,11 @@ class IdentifyForTrackingUseCase extends UseCase {
         .identify(user, <String, dynamic>{
           'brand': _getBrand().identifier,
           'is-using-screen-reader': _storage.isUsingScreenReader,
+          'is-system-dark-mode':
+              PlatformDispatcher.instance.platformBrightness == Brightness.dark,
+          'app-setting-appearance': user.settings
+              .get(AppSetting.appearance)
+              .name,
           ...await _platformIdentifyProperties(),
           ...user.toIdentifyProperties(),
           ...user.client.toIdentifyProperties(),

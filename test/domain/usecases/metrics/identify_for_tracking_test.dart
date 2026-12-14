@@ -7,6 +7,7 @@ import 'package:vialer/data/models/user/client.dart';
 import 'package:vialer/data/models/user/permissions/permission.dart';
 import 'package:vialer/data/models/user/permissions/permission_status.dart';
 import 'package:vialer/data/models/user/settings/app_setting.dart';
+import 'package:vialer/data/models/user/settings/appearance.dart';
 import 'package:vialer/data/models/user/settings/call_setting.dart';
 import 'package:vialer/data/models/user/user.dart';
 import 'package:vialer/data/repositories/colltacts/contact_repository.dart';
@@ -103,6 +104,21 @@ void main() {
     expect(properties, containsPair('call-setting-use-voip', false));
     expect(properties.keys, isNot(contains('call-setting-mobile-number')));
     expect(properties.keys, isNot(contains('app-setting-remote-logging')));
+  });
+
+  test('includes the appearance the user chose', () async {
+    await user.settings.change(AppSetting.appearance, Appearance.dark);
+
+    final properties = await identify();
+
+    expect(properties, containsPair('app-setting-appearance', 'dark'));
+  });
+
+  test('falls back to the system appearance in light mode', () async {
+    final properties = await identify();
+
+    expect(properties, containsPair('is-system-dark-mode', false));
+    expect(properties, containsPair('app-setting-appearance', 'system'));
   });
 
   test('includes the status of every operating system permission', () async {
