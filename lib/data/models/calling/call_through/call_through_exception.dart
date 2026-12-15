@@ -13,3 +13,5 @@ class NumberTooLongException extends CallThroughException {}
 class IsoCodeNotFoundException extends CallThroughException {}
 
 class UnsupportedRegionException extends CallThroughException {}
+
+class InternalNumberWithoutAppAccountException extends CallThroughException {}

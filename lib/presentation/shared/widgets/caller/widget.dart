@@ -132,12 +132,9 @@ class _CallerState extends State<Caller>
 
     if (state is StartingCallFailed) {
       if (state is StartingCallFailedWithException) {
-        if (state.isVoip) {
+        if (state.exception case final CallThroughException exception) {
           unawaited(
-            _showCallThroughErrorDialog(
-              _navigatorContext,
-              state.exception as CallThroughException,
-            ),
+            _showCallThroughErrorDialog(_navigatorContext, exception),
           );
         } else {
           unawaited(
@@ -188,6 +185,9 @@ Future<void> _showCallThroughErrorDialog(
   } else if (exception is NoMobileNumberException) {
     message = context.msg.main.call.error.callThrough.mobile.noMobileNumber;
     title = context.msg.main.call.error.callThrough.mobile.title;
+  } else if (exception is InternalNumberWithoutAppAccountException) {
+    message = context.msg.main.call.error.callThrough.internalNumber.message;
+    title = context.msg.main.call.error.callThrough.internalNumber.title;
   } else if (exception is NumberTooLongException) {
     message =
         context.msg.main.call.error.callThrough.numberTooLong.numberTooLong;

@@ -21,8 +21,11 @@ void main() {
   Future<void> setUpUser({
     String mobileNumber = TestFactory.mobileNumber,
     String outgoingNumber = '+31201234567',
+    bool hasAppAccount = true,
   }) async {
-    user = TestFactory.user();
+    user = TestFactory.user(
+      appAccount: hasAppAccount ? TestFactory.appAccount() : null,
+    );
     await registerInMemoryStorage(
       user: user,
       values: {
@@ -72,6 +75,29 @@ void main() {
 
       verify(service.callthrough(destination: '201'));
       verifyZeroInteractions(normalizePhoneNumber);
+    });
+
+    test('throws for internal numbers without an app account', () async {
+      await setUpUser(hasAppAccount: false);
+
+      expect(
+        repository.retrieveRegionNumber('201', user: user),
+        throwsA(isA<InternalNumberWithoutAppAccountException>()),
+      );
+      verifyZeroInteractions(service);
+    });
+
+    test('allows external numbers without an app account', () async {
+      await setUpUser(hasAppAccount: false);
+      stubNormalize('+31201234567');
+      stubCallThrough('+31851234567');
+
+      final regionNumber = await repository.retrieveRegionNumber(
+        '+31201234567',
+        user: user,
+      );
+
+      expect(regionNumber, '+31851234567');
     });
 
     test('normalizes international numbers without an iso code', () async {

@@ -48,6 +48,11 @@ class CallThroughRepository with Loggable {
       throw NoMobileNumberException();
     }
 
+    // The platform can only place internal calls from an app account.
+    if (destination.isInternalNumber && !user.isAllowedVoipCalling) {
+      throw InternalNumberWithoutAppAccountException();
+    }
+
     final String normalizedDestination;
 
     try {
