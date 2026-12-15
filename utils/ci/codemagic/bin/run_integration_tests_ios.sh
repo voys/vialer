@@ -10,7 +10,16 @@ iosRuntimes=$(xcrun simctl list runtimes --json | jq -c '
     [.runtimes[] | select(.platform == "iOS" and .isAvailable)
         | {identifier, version, iPhones: [.supportedDeviceTypes[]
             | select(.productFamily == "iPhone") | .identifier]}]')
-selection=$(jq -c '
+# The iPhone 18 Pro simulator boots very slowly on Codemagic's M6 machines, so the
+# iPhone 17 (same screen size as the 17 Pro) is preferred while it is available.
+preferredDeviceType="com.apple.CoreSimulator.SimDeviceType.iPhone-17"
+selection=$(jq -c --arg preferred "$preferredDeviceType" '
+    [.[] | select(.iPhones | index($preferred))]
+    | sort_by(.version | split(".") | map(tonumber))
+    | last // empty
+    | {runtimeId: .identifier, deviceType: $preferred}' \
+    <<< "$iosRuntimes")
+[ -n "$selection" ] || selection=$(jq -c '
     [.[] | .pros = [.iPhones[] | select(test("iPhone-([0-9]+-)?Pro$"))]
         | select(.pros | length > 0)]
     | sort_by(.version | split(".") | map(tonumber))
