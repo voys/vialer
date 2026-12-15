@@ -388,38 +388,46 @@ class _KeypadValueButtonState extends State<KeypadValueButton> {
                   label: widget.primaryValue,
                   hint: secondaryValueSemanticsLabel,
                   child: ExcludeSemantics(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          widget.primaryValue,
-                          style: TextStyle(
-                            fontSize: 32,
-                            color: !_primaryIsNumber
-                                ? context.brandTheme.colors.grey5
-                                : null, // Null means default color
-                          ),
-                          // The font size is based on the available space, and we
-                          // never make the font size bigger
-                          textScaler: TextScaler.linear(
-                            min(
-                              constraints.maxWidth / KeypadValueButton.maxSize,
-                              // ignore: deprecated_member_use
-                              MediaQuery.textScalerOf(context).textScaleFactor,
+                    // On short screens the circle gets smaller than the
+                    // labels, which would otherwise overlap other rows.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Text(
+                            widget.primaryValue,
+                            style: TextStyle(
+                              fontSize: 32,
+                              color: !_primaryIsNumber
+                                  ? context.brandTheme.colors.grey5
+                                  : null, // Null means default color
+                            ),
+                            // The font size is based on the available space, and we
+                            // never make the font size bigger
+                            textScaler: TextScaler.linear(
+                              min(
+                                constraints.maxWidth /
+                                    KeypadValueButton.maxSize,
+                                MediaQuery.textScalerOf(
+                                  context,
+                                  // ignore: deprecated_member_use
+                                ).textScaleFactor,
+                              ),
                             ),
                           ),
-                        ),
-                        Text(
-                          // Render an empty string if there's no secondary value
-                          // to keep the alignments proper.
-                          widget.secondaryValue ?? '',
-                          style: TextStyle(
-                            color: context.brandTheme.colors.grey5,
-                            fontSize: 12,
+                          Text(
+                            // Render an empty string if there's no secondary value
+                            // to keep the alignments proper.
+                            widget.secondaryValue ?? '',
+                            style: TextStyle(
+                              color: context.brandTheme.colors.grey5,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

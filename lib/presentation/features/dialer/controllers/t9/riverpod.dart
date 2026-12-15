@@ -88,7 +88,7 @@ class T9Colltacts extends _$T9Colltacts {
     final status = await _getPermissionStatus(permission: Permission.contacts);
 
     if (status.wasGranted) {
-      _loadColltacts();
+      await _loadColltacts();
     } else {
       state = T9ColltactsState.noPermission(
         dontAskAgain:

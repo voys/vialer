@@ -47,6 +47,11 @@ class T9DialPad extends ConsumerStatefulWidget {
 
 class _T9DialPadState extends ConsumerState<T9DialPad>
     with WidgetsBindingObserver {
+  /// Below this height the contacts list would squeeze the keypad buttons
+  /// under the minimum touch size, for example on an iPhone SE with a notice
+  /// shown, so the keypad gets the space instead.
+  static const _minHeightForContactsList = 540.0;
+
   late final TextEditingController controller;
   bool _phoneNumberSuggestionChipEnabled = true;
 
@@ -140,62 +145,72 @@ class _T9DialPadState extends ConsumerState<T9DialPad>
 
     return TransparentStatusBar(
       child: SafeArea(
-        child: Column(
-          children: <Widget>[
-            if (widget.isT9ContactSearchEnabled) ...[
-              Stack(
-                children: [
-                  T9ColltactsListView(controller: controller),
-                  if (shouldShowPhoneNumberSuggestionChip) ...[
-                    Positioned(
-                      bottom: 10,
-                      left: 0,
-                      right: 0,
-                      child: Align(
-                        child: _PhoneNumberSuggestionChip(
-                          onSelected: _selectPhoneNumberSuggestionChip,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: <Widget>[
+              if (widget.isT9ContactSearchEnabled &&
+                  constraints.maxHeight >= _minHeightForContactsList) ...[
+                Stack(
+                  children: [
+                    T9ColltactsListView(controller: controller),
+                    if (shouldShowPhoneNumberSuggestionChip) ...[
+                      Positioned(
+                        bottom: 10,
+                        left: 0,
+                        right: 0,
+                        child: Align(
+                          child: _PhoneNumberSuggestionChip(
+                            onSelected: _selectPhoneNumberSuggestionChip,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
+                ),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                ),
+              ] else if (widget.isT9ContactSearchEnabled) ...[
+                if (shouldShowPhoneNumberSuggestionChip) ...[
+                  const SizedBox(height: 10),
+                  _PhoneNumberSuggestionChip(
+                    onSelected: _selectPhoneNumberSuggestionChip,
+                  ),
                 ],
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-              ),
-            ] else ...[
-              SafeArea(
-                child: SizedBox(
-                  height: shouldShowPhoneNumberSuggestionChip ? 0 : 58,
+              ] else ...[
+                SafeArea(
+                  child: SizedBox(
+                    height: shouldShowPhoneNumberSuggestionChip ? 0 : 58,
+                  ),
                 ),
-              ),
-              if (shouldShowPhoneNumberSuggestionChip) ...[
-                _PhoneNumberSuggestionChip(
-                  onSelected: _selectPhoneNumberSuggestionChip,
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
+                if (shouldShowPhoneNumberSuggestionChip) ...[
+                  _PhoneNumberSuggestionChip(
+                    onSelected: _selectPhoneNumberSuggestionChip,
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                ],
               ],
-            ],
-            Expanded(
-              child: DialPad(
-                controller: controller,
-                bottomCenterButton: _DialerPrimaryButton(
-                  onPressed: widget.onCallButtonPressed != null
-                      ? () => _call(context)
-                      : null,
-                  icon: widget.callButtonIcon,
-                  color: widget.callButtonColor,
-                  semanticsHint: widget.callButtonSemanticsHint,
+              Expanded(
+                child: DialPad(
+                  controller: controller,
+                  bottomCenterButton: _DialerPrimaryButton(
+                    onPressed: widget.onCallButtonPressed != null
+                        ? () => _call(context)
+                        : null,
+                    icon: widget.callButtonIcon,
+                    color: widget.callButtonColor,
+                    semanticsHint: widget.callButtonSemanticsHint,
+                  ),
+                  onDeleteAll: widget.onDeleteAll,
+                  bottomLeftButton: widget.bottomLeftButton,
+                  bottomRightButton: widget.bottomRightButton,
                 ),
-                onDeleteAll: widget.onDeleteAll,
-                bottomLeftButton: widget.bottomLeftButton,
-                bottomRightButton: widget.bottomRightButton,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
