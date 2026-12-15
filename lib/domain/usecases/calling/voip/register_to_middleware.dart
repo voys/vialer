@@ -54,6 +54,8 @@ class RegisterToMiddlewareUseCase extends UseCase {
     }
   }
 
+  // Temporary: clears push registrations left on the legacy vmex middleware.
+  // Remove with MVIALER-341.
   Future<void> _unregisterFromLegacyMiddleware() async {
     final user = _getUser();
     final token = user.token;
