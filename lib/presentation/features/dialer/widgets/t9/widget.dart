@@ -47,7 +47,14 @@ class _T9ColltactsListState extends ConsumerState<_T9ColltactsList> {
   void initState() {
     super.initState();
 
-    ref.read(t9ColltactsProvider.notifier).loadColltactsIfAllowed();
+    // The list can be rebuilt with digits already typed, for example when
+    // the dialer gets tall enough to show it again, and loading clears the
+    // matches.
+    unawaited(
+      ref.read(t9ColltactsProvider.notifier).loadColltactsIfAllowed().then((_) {
+        if (mounted) _onInputChanged();
+      }),
+    );
 
     widget.controller.addListener(_onInputChanged);
 
