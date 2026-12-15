@@ -1,0 +1,4 @@
+- Dark mode is here! It follows your system setting by default, or you can change it in Profile > App preferences > Appearance
+- Some users will be invited to fill in a short survey about how they use contacts
+- The keypad now fits on smaller screens
+- Fixed various issues relating to audio routing while on a call
