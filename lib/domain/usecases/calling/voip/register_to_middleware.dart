@@ -98,11 +98,13 @@ class RegisterToMiddlewareUseCase extends UseCase {
     try {
       final app = (await PackageInfo.fromPlatform()).packageName;
 
-      final response = await http.delete(
-        Uri.parse(url),
-        headers: {'Authorization': 'Token $email:$token'},
-        body: {'token': pushToken, 'sip_user_id': sipUserId, 'app': app},
-      );
+      final response = await http
+          .delete(
+            Uri.parse(url),
+            headers: {'Authorization': 'Token $email:$token'},
+            body: {'token': pushToken, 'sip_user_id': sipUserId, 'app': app},
+          )
+          .timeout(const Duration(seconds: 5));
 
       logger.info(
         'Legacy middleware unregister ($url) responded: ${response.statusCode}',
