@@ -32,4 +32,6 @@ echo -e "2. \033[1;32mUpdate $new_directory/vialer/dutch.txt with the Dutch tran
 echo -e "3. \033[1;32mAdd the release notes, commit and push the release branch\033[0m"
 echo -e "\033[1;33mSuggested command:\033[0m \033[1;36mgit add --all && git commit -m \"chore: added release notes for ""$version""\" && git push origin $release_branch\033[0m\n"
 echo -e "\033[1;33mOnce the branch has been pushed, the release candidate should begin building.\033[0m\n"
+echo -e "4. \033[1;32mTag the release and push the tag\033[0m"
+echo -e "\033[1;33mSuggested command:\033[0m \033[1;36mgit tag -a $version -m \"$version\" && git push origin $version\033[0m\n"
 echo -e "\033[1;33mMake sure to open a merge request to merge this back into main.\033[0m\n"
