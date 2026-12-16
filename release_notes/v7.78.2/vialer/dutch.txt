@@ -1,0 +1,5 @@
+- De donkere modus is er! Standaard volgt de app je systeeminstelling, maar je kunt dit zelf aanpassen via Profiel > App voorkeuren > Weergave
+- Sommige gebruikers worden uitgenodigd om een korte enquête in te vullen over hoe ze contacten gebruiken
+- Het toetsenbord past nu ook op kleinere schermen
+- Diverse problemen met de audioroutering tijdens een gesprek zijn opgelost
+- Een probleem op Android opgelost waarbij het geluid tijdens een gesprek kort kon wegvallen, bijvoorbeeld wanneer er een melding binnenkwam
