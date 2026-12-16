@@ -14,3 +14,19 @@ if [[ ${#missing[@]} -gt 0 ]]; then
   printf '\t%s\n' "${missing[@]}"
   exit 1
 fi
+
+# Must match maxAllowedCharactersInReleaseNotes in prepare_release_notes.dart,
+# which rejects notes of this length or longer.
+max_characters=500
+too_long=()
+
+while IFS= read -r notes; do
+  count=$(git show ":$notes" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')
+  [[ $count -ge $max_characters ]] && too_long+=("$notes ($count)")
+done < <(git diff --cached --name-only --diff-filter=d -- 'release_notes/*.txt')
+
+if [[ ${#too_long[@]} -gt 0 ]]; then
+  echo "Release notes must be under $max_characters characters, too long:"
+  printf '\t%s\n' "${too_long[@]}"
+  exit 1
+fi
