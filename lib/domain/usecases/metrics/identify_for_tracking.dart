@@ -153,6 +153,7 @@ extension on SettingKey {
 
 extension on Client {
   Map<String, dynamic> toIdentifyProperties() => <String, dynamic>{
+    'client-uuid': uuid,
     'outgoing-numbers-amount': outgoingNumbers.length,
     for (final module in Module.values)
       'module-${module.name.paramCase}': enabledModules.contains(module),
