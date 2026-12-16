@@ -71,6 +71,7 @@ void main() {
     final properties = await identify();
 
     expect(properties, containsPair('is-using-screen-reader', true));
+    expect(properties, containsPair('client-uuid', user.client.uuid));
     expect(properties, containsPair('outgoing-numbers-amount', 2));
     expect(properties, containsPair('module-call-recording', true));
     expect(
