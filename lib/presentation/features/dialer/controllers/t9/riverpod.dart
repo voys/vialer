@@ -173,8 +173,9 @@ class T9Colltacts extends _$T9Colltacts {
         ),
       );
 
-      // A newer key press has started its own search in the meantime.
-      if (request != _latestFilterRequest) return;
+      // The dialer may have closed, or a newer key press has started its own
+      // search in the meantime.
+      if (!ref.mounted || request != _latestFilterRequest) return;
 
       this.state = T9ColltactsState.loaded(
         state.colltacts,
