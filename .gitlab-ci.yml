@@ -178,7 +178,8 @@ integration-tests-android:
     CODEMAGIC_WORKFLOW: "run-android-integration-tests"
 
 # Renders every screen of each brand into one image per platform, and posts
-# them on the merge request.
+# them on the merge request in a thread that points out the screens that look
+# different from main.
 add-screenshots-to-merge-request:
   extends: .integration-test-codemagic
   stage: build and test

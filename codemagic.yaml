@@ -94,6 +94,11 @@ custom: # Custom properties to make workflows cleaner
     - &generate_screenshot_collages
       name: Generating screenshot collages
       script: ./utils/bin/screenshots --collages-only --appearance=light,dark
+    - &render_main_screenshots
+      name: Rendering main's screenshots to compare with
+      script: ./utils/ci/codemagic/bin/render_main_screenshots.sh
+      # Without them the collages are still posted, just not compared.
+      ignore_failure: true
     - &write_dependency_trees_to_artifacts
       name: Creating dependency tree files
       script: . utils/ci/codemagic/bin/create_dependency_tree_files.sh
@@ -449,8 +454,10 @@ workflows:
       - *configure_font_awesome_gitlab_access
       - *run_code_generators
       - *generate_screenshot_collages
+      - *render_main_screenshots
     artifacts:
       - screenshots/output/*/collage_*.png
+      - screenshots/comparison.zip
     triggering:
       events: [ ]
 

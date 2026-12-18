@@ -91,3 +91,4 @@ flutter_build_apk.log
 .secrets/
 /screenshots/output/
 /screenshots/screenshots.zip
+/screenshots/comparison.zip
