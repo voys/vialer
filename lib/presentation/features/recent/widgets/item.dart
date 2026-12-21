@@ -495,7 +495,7 @@ class _RecentItemSubtitleText extends StatelessWidget {
   Widget build(BuildContext context) {
     final textStyle = TextStyle(
       color: context.brandTheme.colors.grey4,
-      fontSize: 12,
+      fontSize: 13,
     );
 
     if (callRecord.isClientCall) {
