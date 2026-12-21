@@ -3,7 +3,8 @@
 # Renders the bare Android phone screens of every brand as they were on main
 # where this branch started, and zips them with this build's own into
 # screenshots/comparison.zip, as <brand>/main/ and <brand>/branch/, with that
-# commit in main_commit.
+# commit in main_commit and how many commits main has had since in
+# main_behind.
 #
 # This build's screens come from the collages, so run it after those.
 
@@ -26,6 +27,7 @@ git fetch origin main
 BASE=$(git merge-base FETCH_HEAD HEAD)
 git archive "$BASE" | tar -x -C "$MAIN"
 git rev-parse --short "$BASE" > "$COMPARISON/main_commit"
+git rev-list --count HEAD..FETCH_HEAD > "$COMPARISON/main_behind"
 
 cp .env "$MAIN/"
 

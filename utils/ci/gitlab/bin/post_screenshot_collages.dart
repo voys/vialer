@@ -95,14 +95,20 @@ Future<void> main(List<String> args) async {
       "They couldn't be compared with main this time.",
     ];
   } else {
-    final (:mainCommit, :changed) = _compare(comparison);
+    final (:mainCommit, :behind, :changed) = _compare(comparison);
     matched = changed.isEmpty;
     final compared =
         'Compared with main where this branch started ($mainCommit)';
+    final commits = behind == 1 ? 'commit' : 'commits';
+    final warning =
+        '> **This branch is $behind $commits behind main**, so the screens '
+        "may look different once it's merged. Rebase it on main for an "
+        'accurate comparison.';
     if (matched) {
       summary = [
         _resolvedMarker,
         '### ✅ No changed screens',
+        if (behind > 0) warning,
         '$compared, every screen looks the same.',
       ];
     } else {
@@ -112,6 +118,7 @@ Future<void> main(List<String> args) async {
           'a look.';
       summary = [
         '### Changed screens (${changed.length})',
+        if (behind > 0) warning,
         intro,
         for (final brand in _ordered({
           for (final screen in changed) screen.brand,
@@ -226,16 +233,23 @@ class _Screen {
   Uint8List? overlay;
 }
 
-/// The screens in [comparison] that look different from main, and the commit
-/// on main they were compared with.
-({String mainCommit, List<_Screen> changed}) _compare(List<int> comparison) {
+/// The screens in [comparison] that look different from main, the commit on
+/// main they were compared with, and how many commits main has had since.
+({String mainCommit, int behind, List<_Screen> changed}) _compare(
+  List<int> comparison,
+) {
   final screens = <String, _Screen>{};
   var mainCommit = 'unknown';
+  var behind = 0;
   for (final file in ZipDecoder().decodeBytes(comparison).files) {
     if (!file.isFile) continue;
     final path = file.name.replaceFirst(RegExp(r'^\./'), '');
     if (path == 'main_commit') {
       mainCommit = utf8.decode(file.content).trim();
+      continue;
+    }
+    if (path == 'main_behind') {
+      behind = int.tryParse(utf8.decode(file.content).trim()) ?? 0;
       continue;
     }
 
@@ -264,7 +278,7 @@ class _Screen {
       if (_differs(screen)) screen,
   ];
   print('${changed.length} of ${screens.length} screens differ from main.');
-  return (mainCommit: mainCommit, changed: changed);
+  return (mainCommit: mainCommit, behind: behind, changed: changed);
 }
 
 /// Whether [screen] differs from main, keeping an overlay of what changed when
