@@ -12,9 +12,9 @@ import 'package:image/image.dart' as img;
 /// another.
 const _marker = '<!-- screenshot-collages -->';
 
-/// Tells a later pipeline the screens matched main, to reopen the thread when
-/// they no longer do.
-const _matchMarker = '<!-- screens-match -->';
+/// Tells a later pipeline it resolved the thread itself, to reopen it when
+/// screens differ.
+const _resolvedMarker = '<!-- resolved-by-pipeline -->';
 
 /// Main's screens and this branch's own, rendered by
 /// `render_main_screenshots.sh`.
@@ -84,6 +84,7 @@ Future<void> main(List<String> args) async {
     print('Codemagic rendered nothing to compare with main.');
     matched = null;
     summary = [
+      _resolvedMarker,
       '### Screenshots',
       "They couldn't be compared with main this time.",
     ];
@@ -92,7 +93,7 @@ Future<void> main(List<String> args) async {
     matched = changed.isEmpty;
     if (matched) {
       summary = [
-        _matchMarker,
+        _resolvedMarker,
         '### ✅ No changed screens',
         'Compared with main ($mainCommit), every screen looks the same.',
       ];
@@ -157,10 +158,10 @@ Future<void> main(List<String> args) async {
     );
     print('Updated the screenshots on the merge request.');
 
-    // Reopened only when it was resolved for matching, so a thread someone
-    // resolved after looking at the differences stays resolved.
-    final matchedBefore = (note['body'] as String).contains(_matchMarker);
-    if (matched == true || (matched == false && matchedBefore)) {
+    // Reopened only when it resolved it itself, so a thread someone resolved
+    // after looking at the differences stays resolved.
+    final resolvedBefore = (note['body'] as String).contains(_resolvedMarker);
+    if (matched == true || (matched == false && resolvedBefore)) {
       await _resolve(discussionUrl, headers, matched!);
     }
   }
