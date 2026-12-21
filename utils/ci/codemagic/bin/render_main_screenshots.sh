@@ -1,8 +1,9 @@
 #!/bin/bash
 
-# Renders the bare Android phone screens of every brand as they are on main,
-# and zips them with this build's own into screenshots/comparison.zip, as
-# <brand>/main/ and <brand>/branch/, with main's commit in main_commit.
+# Renders the bare Android phone screens of every brand as they were on main
+# where this branch started, and zips them with this build's own into
+# screenshots/comparison.zip, as <brand>/main/ and <brand>/branch/, with that
+# commit in main_commit.
 #
 # This build's screens come from the collages, so run it after those.
 
@@ -16,9 +17,15 @@ SET=raw_android_phone
 MAIN=$(mktemp -d)
 COMPARISON=$(mktemp -d)
 
-git fetch --depth=1 origin main
-git archive FETCH_HEAD | tar -x -C "$MAIN"
-git rev-parse --short FETCH_HEAD > "$COMPARISON/main_commit"
+# From where this branch started, so changes that reached main since don't
+# show up as this branch's own. Finding that needs the full history.
+if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    git fetch --unshallow origin
+fi
+git fetch origin main
+BASE=$(git merge-base FETCH_HEAD HEAD)
+git archive "$BASE" | tar -x -C "$MAIN"
+git rev-parse --short "$BASE" > "$COMPARISON/main_commit"
 
 cp .env "$MAIN/"
 

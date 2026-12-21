@@ -91,15 +91,17 @@ Future<void> main(List<String> args) async {
   } else {
     final (:mainCommit, :changed) = _compare(comparison);
     matched = changed.isEmpty;
+    final compared =
+        'Compared with main where this branch started ($mainCommit)';
     if (matched) {
       summary = [
         _resolvedMarker,
         '### ✅ No changed screens',
-        'Compared with main ($mainCommit), every screen looks the same.',
+        '$compared, every screen looks the same.',
       ];
     } else {
       final intro =
-          'Compared with main ($mainCommit), these screens look different. '
+          '$compared, these screens look different. '
           "Pink marks the changed area. Resolve this thread once you've had "
           'a look.';
       summary = [
