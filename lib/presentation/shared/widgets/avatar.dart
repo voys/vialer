@@ -86,20 +86,36 @@ class _AvatarState extends State<Avatar> {
       child: AspectRatio(
         aspectRatio: 1 / 1,
         child: ExcludeSemantics(
-          child: CircleAvatar(
-            foregroundColor: widget.foregroundColor,
-            backgroundColor: widget.backgroundColor,
-            backgroundImage: hasImage ? existingImage : null,
-            child: showFallback
-                ? _withStyle(widget.fallback)
-                : widget.name != null && !hasImage
-                ? _withStyle(
-                    Text(
-                      _letters,
-                      style: const TextStyle(fontSize: 15),
-                    ),
-                  )
-                : null, //  We show the avatar.
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: widget.backgroundColor,
+              borderRadius: BorderRadius.circular(widget.size / 4),
+              image: hasImage
+                  ? DecorationImage(image: existingImage, fit: BoxFit.cover)
+                  : null,
+            ),
+            child: Center(
+              child: IconTheme.merge(
+                data: IconThemeData(color: widget.foregroundColor),
+                child: DefaultTextStyle(
+                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                    color: widget.foregroundColor,
+                  ),
+                  child:
+                      (showFallback
+                          ? _withStyle(widget.fallback)
+                          : widget.name != null && !hasImage
+                          ? _withStyle(
+                              Text(
+                                _letters,
+                                style: const TextStyle(fontSize: 15),
+                              ),
+                            )
+                          : null) ?? //  We show the avatar.
+                      const SizedBox.shrink(),
+                ),
+              ),
+            ),
           ),
         ),
       ),
