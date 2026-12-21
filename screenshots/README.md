@@ -27,6 +27,12 @@ Flutter SDK.
 Every push to `main` runs the export on Codemagic's `generate-screenshots`
 workflow. Download `screenshots.zip` from that build's artefacts on Codemagic.
 
+Every merge request gets a thread from Codemagic's
+`generate-screenshot-collages` workflow, saying which bare Android phone
+screens look different from main, with the changes marked, and holding all
+the collages. With differences it stays open for someone to resolve, without
+it is resolved straight away. Later pipelines update the same thread.
+
 ## How it works
 
 The export is a widget test, `export_screenshots.dart`, run once per brand and
