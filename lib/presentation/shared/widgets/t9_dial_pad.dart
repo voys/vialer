@@ -237,7 +237,7 @@ class _DialerPrimaryButton extends StatelessWidget {
     // a ConstrainedBox will never impose impossible constraints, so it's not
     // a problem. In this case, it basically means: 'Biggest size possible, but
     // with a certain limit'.
-    final minSize = context.isIOS ? KeypadValueButton.maxSize : 64.0;
+    final minSize = context.isIOS ? KeypadValueButton.maxSize : 68.0;
 
     return Center(
       child: CallButton(
