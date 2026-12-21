@@ -780,10 +780,10 @@ packages:
     dependency: "direct main"
     description:
       name: gleap_sdk
-      sha256: a2867009f412a038e05194bff652dc9b63f700ee7cfe77616a5776c804050fc0
+      sha256: "665079987779bcaf866b75d400c037c3d248d49ba425b370e7d34430f06be7ec"
       url: "https://pub.dev"
     source: hosted
-    version: "19.5.1"
+    version: "19.12.0"
   glob:
     dependency: "direct dev"
     description:
