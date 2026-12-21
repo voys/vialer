@@ -192,8 +192,8 @@ add-screenshots-to-merge-request:
     CODEMAGIC_WORKFLOW: "generate-screenshot-collages"
   script:
     - dart pub global run ci_utils:build_via_codemagic
-    - cd utils/ci/gitlab && dart pub get
-    - dart bin/post_screenshot_collages.dart ../../../annotations.json
+    - dart pub global run ci_utils:post_screenshots annotations.json
+      --group-order=voys,vialer,verbonden,annabel
 
 integration-tests-android-nightly:
   extends: integration-tests-android

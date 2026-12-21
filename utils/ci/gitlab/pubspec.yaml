@@ -6,7 +6,6 @@ environment:
 dependencies:
   archive: ^4.7.1
   http: ^1.6.0
-  image: ^4.13.1
   xml: ^6.1.0
 
 dev_dependencies:
