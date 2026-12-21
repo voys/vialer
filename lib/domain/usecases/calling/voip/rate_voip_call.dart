@@ -18,6 +18,7 @@ class RateVoipCallUseCase extends UseCase {
     required Call call,
     required Set<AudioRoute> usedRoutes,
     required double mos,
+    required Call? callWithAudioStats,
   }) async {
     final connectivityType = await _connectivityRepository.currentType;
     final audioProblems = feedback.audioProblems ?? [];
@@ -25,6 +26,7 @@ class RateVoipCallUseCase extends UseCase {
     _metricsRepository.track('voip-call-rated', {
       'rating': feedback.rating,
       'mos': mos,
+      ...callWithAudioStats.toQualityTrackMap(),
       'duration': call.duration,
       'direction': call.direction.toTrackString(),
       'bluetooth-used': usedRoutes.contains(AudioRoute.bluetooth),

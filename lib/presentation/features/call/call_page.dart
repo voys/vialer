@@ -14,6 +14,7 @@ import 'package:vialer/presentation/shared/widgets/animated_visibility.dart';
 import '../../../../../data/repositories/metrics/metrics.dart';
 import '../../../../data/models/feedback/call_problem.dart';
 import '../../../../dependency_locator.dart';
+import '../../../../domain/usecases/metrics/track_voip_call.dart';
 import '../../shared/widgets/caller.dart';
 import '../../shared/widgets/nested_navigator.dart';
 import '../../util/stylized_snack_bar.dart';
@@ -103,13 +104,6 @@ class _CallPageState extends State<_CallPage>
   // We sometimes want to dismiss the screen after an amount of seconds
   // we will store this timer so we can cancel it if another call is started.
   Timer? _dismissScreenTimer;
-  Timer? _poorQualityCallTimer;
-
-  /// The [Duration] that the call must be below the minimum quality threshold
-  /// before we show a warning to the user.
-  static const _poorQualityMinimumDuration = Duration(
-    seconds: badCallQualityMinDuration,
-  );
 
   bool isNotifyingUserAboutBadQualityCall = false;
 
@@ -197,12 +191,13 @@ class _CallPageState extends State<_CallPage>
 
     if (!isInBadQualityCall || state is FinishedCalling) {
       _hideSnackBar(context);
-    } else if (state is Calling && isInBadQualityCall) {
-      _showSnackBarForLowMos(context);
+    } else if (state is Calling && !isNotifyingUserAboutBadQualityCall) {
+      _showSnackBarForBadQualityCall(context);
       _metrics.track('ongoing-call-connectivity-warning-shown', {
         'call-id': state.voipCall?.callId,
         'mos': state.voipCall?.mos,
         'currentMos': state.voipCall?.currentMos,
+        ...state.voipCall.toQualityTrackMap(),
       });
     }
 
@@ -284,32 +279,16 @@ class _CallPageState extends State<_CallPage>
     unawaited(Navigator.pushNamed(context, _transferRoute));
   }
 
-  void _showSnackBarForLowMos(BuildContext context) {
-    if (_poorQualityCallTimer?.isActive == true) return;
+  void _showSnackBarForBadQualityCall(BuildContext context) {
+    setState(() => isNotifyingUserAboutBadQualityCall = true);
 
-    _poorQualityCallTimer = Timer(
-      _poorQualityMinimumDuration,
-      () {
-        final state = context.read<CallerCubit>().state;
-        final shouldNotifyUserAboutBadQualityCall =
-            state is CallProcessState && state.isInBadQualityCall;
-
-        setState(
-          () => isNotifyingUserAboutBadQualityCall =
-              shouldNotifyUserAboutBadQualityCall,
-        );
-
-        if (!shouldNotifyUserAboutBadQualityCall) return;
-
-        showSnackBar(
-          context,
-          duration: const Duration(days: 365),
-          icon: const FaIcon(FontAwesomeIcons.exclamation),
-          label: Text(context.msg.main.call.ongoing.connectionWarning.title),
-          padding: const EdgeInsets.only(right: 72),
-          excludeSemantics: true,
-        );
-      },
+    showSnackBar(
+      context,
+      duration: const Duration(days: 365),
+      icon: const FaIcon(FontAwesomeIcons.exclamation),
+      label: Text(context.msg.main.call.ongoing.connectionWarning.title),
+      padding: const EdgeInsets.only(right: 72),
+      excludeSemantics: true,
     );
   }
 
@@ -317,7 +296,6 @@ class _CallPageState extends State<_CallPage>
     if (isNotifyingUserAboutBadQualityCall) {
       setState(() => isNotifyingUserAboutBadQualityCall = false);
     }
-    _poorQualityCallTimer?.cancel();
     ScaffoldMessenger.of(context).clearSnackBars();
   }
 

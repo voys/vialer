@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_phone_lib/flutter_phone_lib.dart' show CallState;
+import 'package:flutter_phone_lib/flutter_phone_lib.dart'
+    show Call, CallState, ConnectionQuality;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +29,14 @@ void main() {
     duration: 42,
   );
   final endedCall = call.copyWith(state: CallState.ended);
-  final poorCall = call.copyWith(mos: 1.5, currentMos: 1.5);
+
+  /// A new [call] update that PhoneLib judged as poor, a copy of [from]
+  /// so [call] itself is left alone.
+  Call poor({Call? from, int duration = 43}) =>
+      TestFactory.withSustainedQuality(
+        (from ?? call).copyWith(duration: duration),
+        ConnectionQuality.poor,
+      );
 
   setUp(() async {
     await registerInMemoryStorage(user: TestFactory.user());
@@ -299,62 +307,80 @@ void main() {
   });
 
   group('poor connection warning', () {
-    testWidgets('shows after 5 seconds of poor quality', (tester) async {
+    void verifyWarningTracked(int times) => verify(
+      metrics.track(
+        'ongoing-call-connectivity-warning-shown',
+        argThat(containsPair('call-id', call.callId)),
+      ),
+    ).called(times);
+
+    testWidgets('shows as soon as the quality is poor and hides when it '
+        'is not', (tester) async {
       await openCallPage(tester, calling(call: call));
 
-      await push(tester, calling(call: poorCall));
-      await tester.pump(const Duration(seconds: 4));
-      expect(find.text(warning), findsNothing);
-
-      await tester.pump(const Duration(seconds: 1));
+      await push(tester, calling(call: poor()));
       await tester.pumpAndSettle();
 
       expect(find.text(warning), findsOneWidget);
       verify(
         metrics.track(
           'ongoing-call-connectivity-warning-shown',
-          argThat(containsPair('currentMos', 1.5)),
+          argThat(
+            containsPair('sustained-incoming-connection-quality', 'poor'),
+          ),
         ),
       ).called(1);
 
-      await push(tester, calling(call: call));
+      await push(tester, calling(call: call.copyWith(duration: 44)));
       await tester.pumpAndSettle();
 
       expect(find.text(warning), findsNothing);
     });
 
-    testWidgets('does not show when the quality recovers in time', (
-      tester,
-    ) async {
+    testWidgets('is tracked once each time it appears', (tester) async {
       await openCallPage(tester, calling(call: call));
 
-      await push(tester, calling(call: poorCall));
-      await tester.pump(const Duration(seconds: 3));
-      await push(tester, calling(call: call));
-      await tester.pump(const Duration(seconds: 3));
+      await push(tester, calling(call: poor()));
+      await push(tester, calling(call: poor(duration: 44)));
+      await push(tester, calling(call: poor(duration: 45)));
+      await tester.pumpAndSettle();
 
-      expect(find.text(warning), findsNothing);
+      verifyWarningTracked(1);
+
+      await push(tester, calling(call: call.copyWith(duration: 46)));
+      await push(tester, calling(call: poor(duration: 47)));
+      await tester.pumpAndSettle();
+
+      expect(find.text(warning), findsOneWidget);
+      verifyWarningTracked(1);
     });
 
-    testWidgets('ignores the first seconds of a call', (tester) async {
+    testWidgets('does not show on a call that is not poor', (tester) async {
       await openCallPage(tester, calling(call: call));
 
-      await push(tester, calling(call: poorCall.copyWith(duration: 1)));
-      await tester.pump(const Duration(seconds: 6));
+      await push(
+        tester,
+        calling(
+          call: TestFactory.withSustainedQuality(
+            call.copyWith(duration: 43),
+            ConnectionQuality.fair,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
       expect(find.text(warning), findsNothing);
+      verifyNever(
+        metrics.track('ongoing-call-connectivity-warning-shown', any),
+      );
     });
 
     testWidgets('is removed when the call ends', (tester) async {
       await openCallPage(tester, calling(call: call));
-      await push(tester, calling(call: poorCall));
-      await tester.pump(const Duration(seconds: 5));
+      await push(tester, calling(call: poor()));
       await tester.pumpAndSettle();
 
-      await push(
-        tester,
-        finishedCalling(call: endedCall.copyWith(currentMos: 1.5)),
-      );
+      await push(tester, finishedCalling(call: poor(from: endedCall)));
       await tester.pumpAndSettle();
 
       expect(find.text(warning), findsNothing);

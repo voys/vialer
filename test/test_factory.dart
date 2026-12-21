@@ -5,13 +5,18 @@ import 'package:flutter_phone_lib/flutter_phone_lib.dart'
     show
         AudioRoute,
         AudioState,
+        AudioStats,
         BluetoothAudioRoute,
         Call,
         CallDirection,
         CallSessionState,
         CallState,
+        ConnectionQuality,
         Event,
         Reason;
+// Lets tests set what PhoneLib sets on the calls it delivers.
+// ignore: implementation_imports
+import 'package:flutter_phone_lib/src/call/sustained_connection_quality.dart';
 import 'package:vialer/data/models/business_availability/temporary_redirect/temporary_redirect.dart';
 import 'package:vialer/data/models/call_records/call_record.dart';
 import 'package:vialer/data/models/call_records/item.dart';
@@ -382,6 +387,7 @@ class TestFactory {
     String? remotePartyHeading,
     String remotePartySubheading = '',
     String prettyDuration = '',
+    AudioStats? audioStats,
   }) => Call(
     remoteNumber: remoteNumber ?? phoneNumber(),
     displayName: faker.person.name(),
@@ -397,7 +403,15 @@ class TestFactory {
     prettyDuration: prettyDuration,
     callId: faker.guid.guid(),
     reason: '',
+    audioStats: audioStats,
   );
+
+  /// Gives [call] the sustained incoming quality PhoneLib would have tracked
+  /// for it. A copy of [call] doesn't keep it.
+  static Call withSustainedQuality(Call call, ConnectionQuality quality) {
+    sustainedIncomingQualities[call] = quality;
+    return call;
+  }
 
   static AudioState audioState({
     AudioRoute currentRoute = AudioRoute.phone,

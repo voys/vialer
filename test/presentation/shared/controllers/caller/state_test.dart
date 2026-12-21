@@ -1,5 +1,5 @@
 import 'package:flutter_phone_lib/flutter_phone_lib.dart'
-    show CallSessionState, CallState;
+    show CallSessionState, CallState, ConnectionQuality;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vialer/data/models/calling/call_failure_reason.dart';
 import 'package:vialer/data/models/calling/call_through/call_through_exception.dart';
@@ -12,14 +12,12 @@ void main() {
     CallState state = CallState.connected,
     bool isOnHold = false,
     int duration = 30,
-    double currentMos = 4.2,
     bool isMicrophoneMuted = false,
   }) => TestFactory.callSessionState(
     activeCall: TestFactory.voipCall(
       state: state,
       isOnHold: isOnHold,
       duration: duration,
-      currentMos: currentMos,
     ),
     audioState: TestFactory.audioState(isMicrophoneMuted: isMicrophoneMuted),
   );
@@ -253,50 +251,45 @@ void main() {
     });
 
     group('isInBadQualityCall', () {
-      test('when the MOS is below the threshold', () {
-        expect(
-          Calling(
-            origin: CallOrigin.dialer,
-            voip: session(currentMos: 1.9),
-          ).isInBadQualityCall,
-          isTrue,
-        );
+      Calling callingWith(ConnectionQuality quality) {
+        final voip = session();
+        TestFactory.withSustainedQuality(voip.activeCall!, quality);
+
+        return Calling(origin: CallOrigin.dialer, voip: voip);
+      }
+
+      test('when the sustained incoming quality is poor', () {
+        expect(callingWith(ConnectionQuality.poor).isInBadQualityCall, isTrue);
       });
 
-      test('not at the threshold', () {
+      test('not when the sustained incoming quality is better', () {
+        for (final quality in [
+          ConnectionQuality.fair,
+          ConnectionQuality.good,
+          ConnectionQuality.excellent,
+          ConnectionQuality.unknown,
+        ]) {
+          expect(callingWith(quality).isInBadQualityCall, isFalse);
+        }
+      });
+
+      test('not on a call PhoneLib did not deliver', () {
         expect(
           Calling(
             origin: CallOrigin.dialer,
-            voip: session(currentMos: badCallQualityMosThreshold.toDouble()),
+            voip: session(),
           ).isInBadQualityCall,
           isFalse,
         );
       });
 
-      test('not while the MOS is unknown', () {
+      test('not without a VoIP session', () {
         expect(
-          Calling(
+          const Calling(
             origin: CallOrigin.dialer,
-            voip: session(currentMos: 0),
+            voip: null,
           ).isInBadQualityCall,
           isFalse,
-        );
-      });
-
-      test('not during the first seconds of a call', () {
-        expect(
-          Calling(
-            origin: CallOrigin.dialer,
-            voip: session(currentMos: 1, duration: 1),
-          ).isInBadQualityCall,
-          isFalse,
-        );
-        expect(
-          Calling(
-            origin: CallOrigin.dialer,
-            voip: session(currentMos: 1, duration: 2),
-          ).isInBadQualityCall,
-          isTrue,
         );
       });
     });
