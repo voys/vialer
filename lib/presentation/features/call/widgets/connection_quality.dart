@@ -111,8 +111,7 @@ class _Content extends StatelessWidget {
       labels.connectionQuality: call.connectionQuality.name,
       labels.incomingConnectionQuality: call.incomingConnectionQuality.name,
       labels.outgoingConnectionQuality: call.outgoingConnectionQuality.name,
-      labels.sustainedIncomingConnectionQuality:
-          call.sustainedIncomingConnectionQuality.name,
+      labels.sustainedConnectionQuality: call.sustainedConnectionQuality.name,
       labels.incomingLossRate: _format(audioStats?.incomingLossRate, unit: '%'),
       labels.incomingLateRate: _format(audioStats?.incomingLateRate, unit: '%'),
       labels.outgoingLossRate: _format(audioStats?.outgoingLossRate, unit: '%'),

@@ -91,7 +91,7 @@ abstract class CallProcessState extends CallOriginDetermined {
   /// Read from the [Call] PhoneLib delivered: a copied or rebuilt [Call] is
   /// always [ConnectionQuality.unknown].
   bool get isInBadQualityCall =>
-      voipCall?.sustainedIncomingConnectionQuality == ConnectionQuality.poor;
+      voipCall?.sustainedConnectionQuality == ConnectionQuality.poor;
 
   @override
   List<Object?> get props => [

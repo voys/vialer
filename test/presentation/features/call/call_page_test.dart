@@ -326,7 +326,7 @@ void main() {
         metrics.track(
           'ongoing-call-connectivity-warning-shown',
           argThat(
-            containsPair('sustained-incoming-connection-quality', 'poor'),
+            containsPair('sustained-connection-quality', 'poor'),
           ),
         ),
       ).called(1);

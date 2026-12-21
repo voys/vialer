@@ -731,7 +731,7 @@ void main() {
       );
 
       final properties = trackedProperties('voip-call-ended');
-      expect(properties['sustained-incoming-connection-quality'], 'poor');
+      expect(properties['sustained-connection-quality'], 'poor');
       expect(properties['incoming-loss-rate'], 12.0);
     });
 

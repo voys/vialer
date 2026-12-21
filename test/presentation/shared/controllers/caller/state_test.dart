@@ -258,11 +258,11 @@ void main() {
         return Calling(origin: CallOrigin.dialer, voip: voip);
       }
 
-      test('when the sustained incoming quality is poor', () {
+      test('when the sustained quality is poor', () {
         expect(callingWith(ConnectionQuality.poor).isInBadQualityCall, isTrue);
       });
 
-      test('not when the sustained incoming quality is better', () {
+      test('not when the sustained quality is better', () {
         for (final quality in [
           ConnectionQuality.fair,
           ConnectionQuality.good,

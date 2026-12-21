@@ -549,7 +549,7 @@ fpl.Call _voipCall(
 );
 
 fpl.Call _withSustainedQuality(fpl.Call call, fpl.ConnectionQuality quality) {
-  sustainedIncomingQualities[call] = quality;
+  sustainedQualities[call] = quality;
   return call;
 }
 

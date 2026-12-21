@@ -406,10 +406,10 @@ class TestFactory {
     audioStats: audioStats,
   );
 
-  /// Gives [call] the sustained incoming quality PhoneLib would have tracked
+  /// Gives [call] the sustained quality PhoneLib would have tracked
   /// for it. A copy of [call] doesn't keep it.
   static Call withSustainedQuality(Call call, ConnectionQuality quality) {
-    sustainedIncomingQualities[call] = quality;
+    sustainedQualities[call] = quality;
     return call;
   }
 

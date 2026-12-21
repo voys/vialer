@@ -63,7 +63,7 @@ void main() {
       'connection-quality': 'poor',
       'incoming-connection-quality': 'poor',
       'outgoing-connection-quality': 'good',
-      'sustained-incoming-connection-quality': 'poor',
+      'sustained-connection-quality': 'poor',
       'incoming-loss-rate': 12.0,
       'incoming-late-rate': 1.0,
       'outgoing-loss-rate': 2.0,

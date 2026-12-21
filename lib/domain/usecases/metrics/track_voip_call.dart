@@ -66,8 +66,7 @@ extension CallQualityForMetrics on Call? {
       'connection-quality': call?.connectionQuality.name,
       'incoming-connection-quality': call?.incomingConnectionQuality.name,
       'outgoing-connection-quality': call?.outgoingConnectionQuality.name,
-      'sustained-incoming-connection-quality':
-          call?.sustainedIncomingConnectionQuality.name,
+      'sustained-connection-quality': call?.sustainedConnectionQuality.name,
       'incoming-loss-rate': stats?.incomingLossRate,
       'incoming-late-rate': stats?.incomingLateRate,
       'outgoing-loss-rate': stats?.outgoingLossRate,
