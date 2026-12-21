@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_phone_lib/flutter_phone_lib.dart'
-    show Call, CallState, ConnectionQuality;
+    show AudioStats, Call, CallState, ConnectionQuality;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -384,6 +384,109 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(warning), findsNothing);
+
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+    });
+  });
+
+  group('connection details', () {
+    const packetLoss = 'Incoming packet loss';
+
+    final callWithStats = call.copyWith(
+      audioStats: const AudioStats(
+        incomingLossRate: 12.4,
+        incomingLateRate: 1.6,
+        outgoingLossRate: 0.4,
+        roundTripDelay: 0.32,
+      ),
+    );
+
+    void verifyOpenedFrom(String source) => verify(
+      metrics.track(
+        'ongoing-call-connection-details-opened',
+        argThat(
+          allOf(
+            containsPair('call-id', call.callId),
+            containsPair('source', source),
+          ),
+        ),
+      ),
+    ).called(1);
+
+    testWidgets('open from the warning, with it repeated above the stats', (
+      tester,
+    ) async {
+      await openCallPage(tester, calling(call: callWithStats));
+      await push(tester, calling(call: poor(from: callWithStats)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(warning));
+      await tester.pumpAndSettle();
+
+      expect(find.text(warning), findsNWidgets(2));
+      expect(find.text(packetLoss), findsOneWidget);
+      expect(find.text('12.40'), findsOneWidget);
+      expect(find.text('poor'), findsNWidgets(3));
+      verifyOpenedFrom('warning');
+    });
+
+    testWidgets('open from the call duration, without the warning', (
+      tester,
+    ) async {
+      await openCallPage(tester, calling(call: callWithStats));
+
+      await tester.tap(find.text('00:42'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(packetLoss), findsOneWidget);
+      expect(find.text(warning), findsNothing);
+      verifyOpenedFrom('duration');
+    });
+
+    testWidgets('show a dash for stats there are none of yet', (
+      tester,
+    ) async {
+      await openCallPage(tester, calling(call: call));
+
+      await tester.tap(find.text('00:42'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('-'), findsNWidgets(4));
+    });
+
+    testWidgets('follow the call as it goes on', (tester) async {
+      await openCallPage(tester, calling(call: callWithStats));
+      await tester.tap(find.text('00:42'));
+      await tester.pumpAndSettle();
+
+      await push(
+        tester,
+        calling(
+          call: callWithStats.copyWith(
+            duration: 43,
+            audioStats: const AudioStats(
+              incomingLossRate: 3,
+              incomingLateRate: 0,
+              outgoingLossRate: 0,
+              roundTripDelay: 0.1,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('12.40'), findsNothing);
+      expect(find.text('3.00'), findsOneWidget);
+    });
+
+    testWidgets('close when the call ends', (tester) async {
+      await openCallPage(tester, calling(call: callWithStats));
+      await tester.tap(find.text('00:42'));
+      await tester.pumpAndSettle();
+
+      await push(tester, finishedCalling(call: endedCall));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text(packetLoss), findsNothing);
 
       await tester.pumpAndSettle(const Duration(seconds: 2));
     });

@@ -4,7 +4,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_phone_lib/flutter_phone_lib.dart'
     hide AttendedTransferStarted;
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vialer/presentation/resources/localizations.dart';
@@ -17,7 +16,6 @@ import '../../../../dependency_locator.dart';
 import '../../../../domain/usecases/metrics/track_voip_call.dart';
 import '../../shared/widgets/caller.dart';
 import '../../shared/widgets/nested_navigator.dart';
-import '../../util/stylized_snack_bar.dart';
 import '../../util/widgets_binding_observer_registrar.dart';
 import '../colltacts/controllers/colleagues/cubit.dart';
 import '../colltacts/controllers/contacts/cubit.dart';
@@ -29,6 +27,7 @@ import 'widgets/call_header_container.dart';
 import 'widgets/call_process_state_builder.dart';
 import 'widgets/call_transfer.dart';
 import 'widgets/call_transfer_bar.dart';
+import 'widgets/connection_quality.dart';
 
 class CallPage extends StatefulWidget {
   const CallPage({
@@ -105,7 +104,7 @@ class _CallPageState extends State<_CallPage>
   // we will store this timer so we can cancel it if another call is started.
   Timer? _dismissScreenTimer;
 
-  bool isNotifyingUserAboutBadQualityCall = false;
+  bool _wasInBadQualityCall = false;
 
   late final _metrics = dependencyLocator<MetricsRepository>();
 
@@ -187,19 +186,25 @@ class _CallPageState extends State<_CallPage>
       _dismissScreenTimer?.cancel();
     }
 
-    final isInBadQualityCall = cubit.processState.isInBadQualityCall;
+    final isInBadQualityCall =
+        state is Calling && cubit.processState.isInBadQualityCall;
 
-    if (!isInBadQualityCall || state is FinishedCalling) {
-      _hideSnackBar(context);
-    } else if (state is Calling && !isNotifyingUserAboutBadQualityCall) {
-      _showSnackBarForBadQualityCall(context);
+    if (isInBadQualityCall && !_wasInBadQualityCall) {
       _metrics.track('ongoing-call-connectivity-warning-shown', {
         'call-id': state.voipCall?.callId,
         'mos': state.voipCall?.mos,
         'currentMos': state.voipCall?.currentMos,
         ...state.voipCall.toQualityTrackMap(),
       });
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          context.msg.main.call.ongoing.connectionWarning.title,
+          Directionality.of(context),
+        ),
+      );
     }
+    _wasInBadQualityCall = isInBadQualityCall;
 
     _announceStateChanged(context, state);
   }
@@ -279,24 +284,15 @@ class _CallPageState extends State<_CallPage>
     unawaited(Navigator.pushNamed(context, _transferRoute));
   }
 
-  void _showSnackBarForBadQualityCall(BuildContext context) {
-    setState(() => isNotifyingUserAboutBadQualityCall = true);
+  void _showConnectionDetails(_ConnectionDetailsSource source) {
+    final call = context.read<CallerCubit>().processState.voipCall;
 
-    showSnackBar(
-      context,
-      duration: const Duration(days: 365),
-      icon: const FaIcon(FontAwesomeIcons.exclamation),
-      label: Text(context.msg.main.call.ongoing.connectionWarning.title),
-      padding: const EdgeInsets.only(right: 72),
-      excludeSemantics: true,
-    );
-  }
-
-  void _hideSnackBar(BuildContext context) {
-    if (isNotifyingUserAboutBadQualityCall) {
-      setState(() => isNotifyingUserAboutBadQualityCall = false);
-    }
-    ScaffoldMessenger.of(context).clearSnackBars();
+    _metrics.track('ongoing-call-connection-details-opened', {
+      'call-id': call?.callId,
+      'source': source.name,
+      ...call.toQualityTrackMap(),
+    });
+    unawaited(showConnectionQualitySheet(context));
   }
 
   @override
@@ -324,6 +320,7 @@ class _CallPageState extends State<_CallPage>
                         _CallHeader(
                           call: call,
                           state: state,
+                          onShowConnectionDetails: _showConnectionDetails,
                         ),
                       ],
                     ),
@@ -340,10 +337,6 @@ class _CallPageState extends State<_CallPage>
                     ),
                   ),
                 ),
-                AnimatedVisibility(
-                  visible: isNotifyingUserAboutBadQualityCall,
-                  child: const SizedBox(height: 100),
-                ),
               ],
             );
           },
@@ -353,14 +346,18 @@ class _CallPageState extends State<_CallPage>
   }
 }
 
+enum _ConnectionDetailsSource { warning, duration }
+
 class _CallHeader extends StatelessWidget {
   const _CallHeader({
     required this.call,
     required this.state,
+    required this.onShowConnectionDetails,
   });
 
   final Call call;
   final CallerState state;
+  final ValueChanged<_ConnectionDetailsSource> onShowConnectionDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -391,16 +388,36 @@ class _CallHeader extends StatelessWidget {
               ),
             ),
             const Gap(4),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(13.5),
-                color: context.brandTheme.colors.primaryGradientStart,
+            GestureDetector(
+              onTap: () =>
+                  onShowConnectionDetails(_ConnectionDetailsSource.duration),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13.5),
+                  color: context.brandTheme.colors.primaryGradientStart,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: const _CallDuration(),
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 4,
+            ),
+            // Rebuilds on every update, as the audio stats aren't part of
+            // what CallProcessStateBuilder otherwise compares.
+            CallProcessStateBuilder(
+              includeCallDurationChanges: true,
+              builder: (context, state) => AnimatedVisibility(
+                visible: state is Calling && state.isInBadQualityCall,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: ConnectionWarningPill(
+                    onPressed: () => onShowConnectionDetails(
+                      _ConnectionDetailsSource.warning,
+                    ),
+                  ),
+                ),
               ),
-              child: const _CallDuration(),
             ),
             const Gap(12),
           ],

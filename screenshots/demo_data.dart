@@ -3,6 +3,9 @@
 library;
 
 import 'package:flutter_phone_lib/flutter_phone_lib.dart' as fpl;
+// The sustained quality is only set by PhoneLib itself otherwise.
+// ignore: implementation_imports
+import 'package:flutter_phone_lib/src/call/sustained_connection_quality.dart';
 import 'package:vialer/data/models/business_availability/temporary_redirect/temporary_redirect.dart';
 import 'package:vialer/data/models/call_records/call_record.dart';
 import 'package:vialer/data/models/call_records/item.dart';
@@ -169,9 +172,21 @@ abstract final class DemoData {
     ),
   );
 
-  /// The same call, over a connection that is too poor for it.
-  static final poorQualityCall = fpl.CallSessionState(
-    activeCall: _amaraCall.copyWith(mos: 1.2, currentMos: 1.2),
+  /// The same call, on a connection PhoneLib judged poor.
+  static final callOnPoorConnection = fpl.CallSessionState(
+    activeCall: _withSustainedQuality(
+      _amaraCall.copyWith(
+        mos: 2.3,
+        currentMos: 1.9,
+        audioStats: const fpl.AudioStats(
+          incomingLossRate: 12.4,
+          incomingLateRate: 1.6,
+          outgoingLossRate: 0.4,
+          roundTripDelay: 0.32,
+        ),
+      ),
+      fpl.ConnectionQuality.poor,
+    ),
     audioState: _audio(),
   );
 
@@ -532,6 +547,11 @@ fpl.Call _voipCall(
   callId: 'demo-call-$duration',
   reason: '',
 );
+
+fpl.Call _withSustainedQuality(fpl.Call call, fpl.ConnectionQuality quality) {
+  sustainedIncomingQualities[call] = quality;
+  return call;
+}
 
 /// The phone's earpiece and speaker, and a headset when [route] is one.
 fpl.AudioState _audio({
