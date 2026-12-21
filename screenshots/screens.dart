@@ -23,6 +23,7 @@ import 'package:vialer/presentation/features/onboarding/controllers/cubit.dart';
 import 'package:vialer/presentation/features/onboarding/pages/login/login_page.dart';
 import 'package:vialer/presentation/features/onboarding/widgets/page.dart';
 import 'package:vialer/presentation/features/recent/recent_calls_page.dart';
+import 'package:vialer/presentation/features/recent/widgets/popup_menu.dart';
 import 'package:vialer/presentation/features/settings/pages/client.dart';
 import 'package:vialer/presentation/features/settings/pages/settings.dart';
 import 'package:vialer/presentation/features/settings/widgets/settings_button.dart';
@@ -120,6 +121,21 @@ final screenshots = [
     (locale) => _colltacts(locale, ColltactTab.sharedContact),
   ),
   Screenshot('recents', (locale) => _recents(locale)),
+  Screenshot(
+    'recents_call_details',
+    (locale) => _recents(locale),
+    then: (tester) async {
+      await _tapVisible(tester, find.byType(RecentItemPopupMenu).first);
+      await _tapVisible(
+        tester,
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is PopupMenuItem<RecentCallMenuAction> &&
+              widget.value == RecentCallMenuAction.callDetails,
+        ),
+      );
+    },
+  ),
   Screenshot(
     'recents_missed',
     (locale) => _recents(locale, onlyMissed: true),

@@ -39,6 +39,7 @@ abstract final class DemoData {
         sipUrl: Uri.parse('sip.example.com'),
       ),
       voicemailAccounts: const [voicemail],
+      enabledModules: const [Module.summarizeCallTranscriptions],
     ),
     appAccount: const AppAccount(
       sipUserId: '1001',
@@ -214,6 +215,12 @@ abstract final class DemoData {
         Direction.inbound,
         at: today.add(const Duration(hours: 11, minutes: 42)),
         duration: const Duration(minutes: 6, seconds: 13),
+        // Shown in the call details, so not one that changes every day.
+        id: '48213907',
+        summary:
+            "Amara asked to move Thursday's studio booking to Friday "
+            'afternoon. Sanne confirmed the 14:00 slot and will send the '
+            'updated quote by email before the end of the day.',
       ),
       _call(
         'Jasper',
@@ -505,6 +512,8 @@ CallRecord _call(
   required DateTime at,
   Duration duration = Duration.zero,
   bool answered = true,
+  String? id,
+  String? summary,
 }) {
   final contact = DemoData.contact(givenName);
   final them = CallParty(
@@ -520,7 +529,7 @@ CallRecord _call(
   final isInbound = direction == Direction.inbound;
 
   return CallRecord.withContact(
-    id: '$givenName-${at.millisecondsSinceEpoch}',
+    id: id ?? '$givenName-${at.millisecondsSinceEpoch}',
     callType: CallType.outside,
     callDirection: direction,
     answered: answered,
@@ -530,5 +539,6 @@ CallRecord _call(
     caller: isInbound ? them : me,
     destination: isInbound ? me : them,
     contact: contact,
+    summary: summary,
   );
 }
