@@ -78,13 +78,19 @@ Future<void> main(List<String> args) async {
       name: await _upload(api, headers, name, bytes),
   };
 
+  final existing = await _findComment(mergeRequest, headers);
+  final resolvedBefore =
+      (existing?.note['body'] as String?)?.contains(_resolvedMarker) ?? false;
+
   final List<String> summary;
   final bool? matched;
   if (comparison == null) {
     print('Codemagic rendered nothing to compare with main.');
     matched = null;
     summary = [
-      _resolvedMarker,
+      // Only when the pipeline resolves it: a new thread, or one it resolved
+      // before.
+      if (existing == null || resolvedBefore) _resolvedMarker,
       '### Screenshots',
       "They couldn't be compared with main this time.",
     ];
@@ -132,7 +138,6 @@ Future<void> main(List<String> args) async {
     '</details>',
   ].join('\n\n');
 
-  final existing = await _findComment(mergeRequest, headers);
   final String discussionUrl;
   if (existing == null) {
     final response = _ok(
@@ -162,7 +167,6 @@ Future<void> main(List<String> args) async {
 
     // Reopened only when it resolved it itself, so a thread someone resolved
     // after looking at the differences stays resolved.
-    final resolvedBefore = (note['body'] as String).contains(_resolvedMarker);
     if (matched == true || (matched == false && resolvedBefore)) {
       await _resolve(discussionUrl, headers, matched!);
     }
