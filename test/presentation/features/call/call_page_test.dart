@@ -425,7 +425,8 @@ void main() {
 
       expect(find.text(warning), findsNWidgets(2));
       expect(find.text(packetLoss), findsOneWidget);
-      expect(find.text('12.40'), findsOneWidget);
+      expect(find.text('12.40 %'), findsOneWidget);
+      expect(find.text('320 ms'), findsOneWidget);
       expect(find.text('poor'), findsNWidgets(3));
       verifyOpenedFrom('warning');
     });
@@ -474,8 +475,8 @@ void main() {
         ),
       );
 
-      expect(find.text('12.40'), findsNothing);
-      expect(find.text('3.00'), findsOneWidget);
+      expect(find.text('12.40 %'), findsNothing);
+      expect(find.text('3.00 %'), findsOneWidget);
     });
 
     testWidgets('close when the call ends', (tester) async {

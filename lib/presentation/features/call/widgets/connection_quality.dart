@@ -104,18 +104,23 @@ class _Content extends StatelessWidget {
 
     final labels = strings.stats;
     final audioStats = call.audioStats;
-    final stats = <String, Object?>{
-      labels.averageMos: call.mos,
-      labels.currentMos: call.currentMos,
+    final roundTripDelay = audioStats?.roundTripDelay;
+    final stats = <String, String>{
+      labels.averageMos: _format(call.mos),
+      labels.currentMos: _format(call.currentMos),
       labels.connectionQuality: call.connectionQuality.name,
       labels.incomingConnectionQuality: call.incomingConnectionQuality.name,
       labels.outgoingConnectionQuality: call.outgoingConnectionQuality.name,
       labels.sustainedIncomingConnectionQuality:
           call.sustainedIncomingConnectionQuality.name,
-      labels.incomingLossRate: audioStats?.incomingLossRate,
-      labels.incomingLateRate: audioStats?.incomingLateRate,
-      labels.outgoingLossRate: audioStats?.outgoingLossRate,
-      labels.roundTripDelay: audioStats?.roundTripDelay,
+      labels.incomingLossRate: _format(audioStats?.incomingLossRate, unit: '%'),
+      labels.incomingLateRate: _format(audioStats?.incomingLateRate, unit: '%'),
+      labels.outgoingLossRate: _format(audioStats?.outgoingLossRate, unit: '%'),
+      labels.roundTripDelay: _format(
+        roundTripDelay == null ? null : roundTripDelay * 1000,
+        unit: 'ms',
+        decimals: 0,
+      ),
     };
 
     return Column(
@@ -134,16 +139,17 @@ class _Content extends StatelessWidget {
           const Gap(16),
         ],
         for (final MapEntry(:key, :value) in stats.entries)
-          _StatRow(label: key, value: _format(value)),
+          _StatRow(label: key, value: value),
       ],
     );
   }
 
-  static String _format(Object? value) => switch (value) {
-    null => '-',
-    final double value => value.toStringAsFixed(2),
-    _ => '$value',
-  };
+  static String _format(double? value, {String? unit, int decimals = 2}) {
+    if (value == null) return '-';
+
+    final number = value.toStringAsFixed(decimals);
+    return unit == null ? number : '$number $unit';
+  }
 }
 
 class _StatRow extends StatelessWidget {
