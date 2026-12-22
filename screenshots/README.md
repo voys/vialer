@@ -39,6 +39,10 @@ look different from main, with the changes marked, and holds all the collages.
 With differences it stays open for someone to resolve, without it is resolved
 straight away. Later pipelines update the same thread.
 
+The job only runs when files change that can affect the screens. They are
+compared with main as it was where the branch started, rendered in the same
+build by `render_screenshots_to_compare.sh`.
+
 ## How it works
 
 The export is a widget test, `export_screenshots.dart`, run once per brand,

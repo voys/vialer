@@ -187,6 +187,19 @@ compare-screenshots:
     - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      # Only what can change how a screen looks, or how it is rendered.
+      changes:
+        - "lib/**/*"
+        - "assets/**/*"
+        - "brands/**/*"
+        - "vialer_generators/**/*"
+        - "utils/pigeon/**/*"
+        - "screenshots/**/*"
+        - "pubspec.{yaml,lock}"
+        - "utils/bin/*"
+        - "utils/ci/codemagic/bin/*"
+        - ".gitlab-ci.yml"
+        - "codemagic.yaml"
       allow_failure: true
   variables:
     CODEMAGIC_WORKFLOW: "compare-screenshots"
