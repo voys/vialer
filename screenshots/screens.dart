@@ -172,6 +172,9 @@ final screenshots = [
     'call_transfer_contacts',
     (locale) => _call(locale, DemoData.ongoingCall),
     then: (tester) async {
+      // It opens on the tab an earlier screenshot last had open.
+      dependencyLocator<StorageRepository>().currentColltactTab =
+          ColltactTab.contacts;
       await _openTransfer(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(FontAwesomeIcons.addressBook.data));
