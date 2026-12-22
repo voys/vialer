@@ -8,7 +8,6 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vialer/presentation/resources/localizations.dart';
 import 'package:vialer/presentation/resources/theme.dart';
-import 'package:vialer/presentation/shared/widgets/animated_visibility.dart';
 
 import '../../../../../data/repositories/metrics/metrics.dart';
 import '../../../../data/models/feedback/call_problem.dart';
@@ -407,17 +406,27 @@ class _CallHeader extends StatelessWidget {
             // what CallProcessStateBuilder otherwise compares.
             CallProcessStateBuilder(
               includeCallDurationChanges: true,
-              builder: (context, state) => AnimatedVisibility(
-                visible: state is Calling && state.isInBadQualityCall,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: ConnectionWarningPill(
-                    onPressed: () => onShowConnectionDetails(
-                      _ConnectionDetailsSource.warning,
+              builder: (context, state) {
+                final visible = state is Calling && state.isInBadQualityCall;
+
+                // Always takes up its space, so the call buttons and keypad
+                // don't move when the warning appears.
+                return IgnorePointer(
+                  ignoring: !visible,
+                  child: AnimatedOpacity(
+                    opacity: visible ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: ConnectionWarningPill(
+                        onPressed: () => onShowConnectionDetails(
+                          _ConnectionDetailsSource.warning,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
             const Gap(12),
           ],

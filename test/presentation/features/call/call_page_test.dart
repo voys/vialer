@@ -10,6 +10,7 @@ import 'package:mockito/mockito.dart';
 import 'package:vialer/data/repositories/metrics/metrics.dart';
 import 'package:vialer/presentation/features/call/call_page.dart';
 import 'package:vialer/presentation/features/call/widgets/call_feedback/call_feedback.dart';
+import 'package:vialer/presentation/features/call/widgets/call_header_container.dart';
 import 'package:vialer/presentation/shared/controllers/caller/cubit.dart';
 
 import '../../../mocks.dart';
@@ -321,7 +322,7 @@ void main() {
       await push(tester, calling(call: poor()));
       await tester.pumpAndSettle();
 
-      expect(find.text(warning), findsOneWidget);
+      expect(find.text(warning).hitTestable(), findsOneWidget);
       verify(
         metrics.track(
           'ongoing-call-connectivity-warning-shown',
@@ -334,7 +335,7 @@ void main() {
       await push(tester, calling(call: call.copyWith(duration: 44)));
       await tester.pumpAndSettle();
 
-      expect(find.text(warning), findsNothing);
+      expect(find.text(warning).hitTestable(), findsNothing);
     });
 
     testWidgets('is tracked once each time it appears', (tester) async {
@@ -351,7 +352,7 @@ void main() {
       await push(tester, calling(call: poor(duration: 47)));
       await tester.pumpAndSettle();
 
-      expect(find.text(warning), findsOneWidget);
+      expect(find.text(warning).hitTestable(), findsOneWidget);
       verifyWarningTracked(1);
     });
 
@@ -369,10 +370,25 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(warning), findsNothing);
+      expect(find.text(warning).hitTestable(), findsNothing);
       verifyNever(
         metrics.track('ongoing-call-connectivity-warning-shown', any),
       );
+    });
+
+    testWidgets('does not move the call buttons', (tester) async {
+      await openCallPage(tester, calling(call: call));
+      final muteButton = find.byIcon(FontAwesomeIcons.microphoneSlash.data);
+      final header = find.byType(CallHeaderContainer);
+      final buttonBefore = tester.getRect(muteButton);
+      final headerBefore = tester.getRect(header);
+
+      await push(tester, calling(call: poor()));
+      await tester.pumpAndSettle();
+
+      expect(find.text(warning).hitTestable(), findsOneWidget);
+      expect(tester.getRect(muteButton), buttonBefore);
+      expect(tester.getRect(header), headerBefore);
     });
 
     testWidgets('is removed when the call ends', (tester) async {
@@ -383,7 +399,7 @@ void main() {
       await push(tester, finishedCalling(call: poor(from: endedCall)));
       await tester.pumpAndSettle();
 
-      expect(find.text(warning), findsNothing);
+      expect(find.text(warning).hitTestable(), findsNothing);
 
       await tester.pumpAndSettle(const Duration(seconds: 2));
     });
@@ -440,7 +456,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(packetLoss), findsOneWidget);
-      expect(find.text(warning), findsNothing);
+      expect(find.text(warning).hitTestable(), findsNothing);
       verifyOpenedFrom('duration');
     });
 
