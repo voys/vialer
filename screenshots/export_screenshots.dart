@@ -29,6 +29,8 @@ import 'src/screenshot_sets.dart';
 /// platform in turn. The platform needs a run of its own, because the app
 /// builds its theme once for the platform it starts on.
 void main() {
+  ScreenshotBinding();
+
   final platform = switch (const String.fromEnvironment('PLATFORM')) {
     'ios' => TargetPlatform.iOS,
     'android' => TargetPlatform.android,
@@ -184,6 +186,11 @@ Future<ui.Image> _capture(
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
   }
+
+  // Lists build their items during the layout, which is too late for the frame
+  // they first appear in.
+  (tester.binding as ScreenshotBinding).useSystemFontWhereNoneIsNamed();
+  await tester.pump();
 
   final boundary =
       key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
