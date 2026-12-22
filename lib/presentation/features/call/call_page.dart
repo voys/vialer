@@ -33,6 +33,8 @@ class CallPage extends StatefulWidget {
     super.key,
   });
 
+  static const keys = _Keys();
+
   @override
   State<CallPage> createState() => _CallOrTransferPageState();
 }
@@ -345,6 +347,12 @@ class _CallPageState extends State<_CallPage>
   }
 }
 
+class _Keys {
+  const _Keys();
+
+  Key get duration => const Key('callDuration');
+}
+
 enum _ConnectionDetailsSource { warning, duration }
 
 class _CallHeader extends StatelessWidget {
@@ -399,7 +407,7 @@ class _CallHeader extends StatelessWidget {
                   horizontal: 16,
                   vertical: 4,
                 ),
-                child: const _CallDuration(),
+                child: _CallDuration(key: CallPage.keys.duration),
               ),
             ),
             // Rebuilds on every update, as the audio stats aren't part of
@@ -437,7 +445,7 @@ class _CallHeader extends StatelessWidget {
 }
 
 class _CallDuration extends StatelessWidget {
-  const _CallDuration();
+  const _CallDuration({super.key});
 
   String _text(BuildContext context, CallProcessState state) {
     if (state is StartingCall) {
