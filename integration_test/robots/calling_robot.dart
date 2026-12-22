@@ -13,7 +13,6 @@ import 'package:vialer/dependency_locator.dart';
 import 'package:vialer/presentation/features/call/call_page.dart';
 import 'package:vialer/presentation/features/call/widgets/audio_route_picker.dart';
 import 'package:vialer/presentation/features/call/widgets/call_button.dart';
-import 'package:vialer/presentation/features/call/widgets/call_header_container.dart';
 import 'package:vialer/presentation/features/call/widgets/call_transfer.dart';
 import 'package:vialer/presentation/features/dialer/dialer_page.dart';
 import 'package:vialer/presentation/features/main_page.dart';
@@ -238,13 +237,12 @@ class CallingRobot extends IntegrationTestRobot {
     );
   }
 
-  /// The duration is the last line of the call header.
   String get _currentCallDuration {
     final textFinder = find.descendant(
-      of: find.byType(CallHeaderContainer),
+      of: find.byKey(CallPage.keys.duration),
       matching: find.byType(Text),
     );
-    return tester.widget<Text>(textFinder.last).data ?? '';
+    return tester.widget<Text>(textFinder).data ?? '';
   }
 
   Future<void> toggleMuteOnAndOff() => _toggleCallActionButton(

@@ -16,6 +16,7 @@ class TrackVoipCallUseCase extends UseCase {
     required Set<AudioRoute> usedRoutes,
     required Set<String> usedBluetoothDevices,
     required double mos,
+    required Call? callWithAudioStats,
     String? reason,
   }) async {
     final connectivityType = await _connectivityRepository.currentType;
@@ -33,6 +34,7 @@ class TrackVoipCallUseCase extends UseCase {
       'bluetooth-device-list': usedBluetoothDevices.join(','),
       'reason': reason,
       'mos': mos,
+      ...callWithAudioStats.toQualityTrackMap(),
     });
   }
 }
@@ -52,4 +54,23 @@ extension on NetworkStatus {
 extension CallDirectionForMetrics on CallDirection {
   String toTrackString() =>
       this == CallDirection.inbound ? 'inbound' : 'outbound';
+}
+
+extension CallQualityForMetrics on Call? {
+  /// Null values when there is no call or it has no audio stats yet.
+  Map<String, Object?> toQualityTrackMap() {
+    final call = this;
+    final stats = call?.audioStats;
+
+    return {
+      'connection-quality': call?.connectionQuality.name,
+      'incoming-connection-quality': call?.incomingConnectionQuality.name,
+      'outgoing-connection-quality': call?.outgoingConnectionQuality.name,
+      'sustained-connection-quality': call?.sustainedConnectionQuality.name,
+      'incoming-loss-rate': stats?.incomingLossRate,
+      'incoming-late-rate': stats?.incomingLateRate,
+      'outgoing-loss-rate': stats?.outgoingLossRate,
+      'round-trip-delay': stats?.roundTripDelay,
+    };
+  }
 }

@@ -4,19 +4,17 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_phone_lib/flutter_phone_lib.dart'
     hide AttendedTransferStarted;
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vialer/presentation/resources/localizations.dart';
 import 'package:vialer/presentation/resources/theme.dart';
-import 'package:vialer/presentation/shared/widgets/animated_visibility.dart';
 
 import '../../../../../data/repositories/metrics/metrics.dart';
 import '../../../../data/models/feedback/call_problem.dart';
 import '../../../../dependency_locator.dart';
+import '../../../../domain/usecases/metrics/track_voip_call.dart';
 import '../../shared/widgets/caller.dart';
 import '../../shared/widgets/nested_navigator.dart';
-import '../../util/stylized_snack_bar.dart';
 import '../../util/widgets_binding_observer_registrar.dart';
 import '../colltacts/controllers/colleagues/cubit.dart';
 import '../colltacts/controllers/contacts/cubit.dart';
@@ -28,11 +26,14 @@ import 'widgets/call_header_container.dart';
 import 'widgets/call_process_state_builder.dart';
 import 'widgets/call_transfer.dart';
 import 'widgets/call_transfer_bar.dart';
+import 'widgets/connection_quality.dart';
 
 class CallPage extends StatefulWidget {
   const CallPage({
     super.key,
   });
+
+  static const keys = _Keys();
 
   @override
   State<CallPage> createState() => _CallOrTransferPageState();
@@ -103,15 +104,8 @@ class _CallPageState extends State<_CallPage>
   // We sometimes want to dismiss the screen after an amount of seconds
   // we will store this timer so we can cancel it if another call is started.
   Timer? _dismissScreenTimer;
-  Timer? _poorQualityCallTimer;
 
-  /// The [Duration] that the call must be below the minimum quality threshold
-  /// before we show a warning to the user.
-  static const _poorQualityMinimumDuration = Duration(
-    seconds: badCallQualityMinDuration,
-  );
-
-  bool isNotifyingUserAboutBadQualityCall = false;
+  bool _wasInBadQualityCall = false;
 
   late final _metrics = dependencyLocator<MetricsRepository>();
 
@@ -193,18 +187,25 @@ class _CallPageState extends State<_CallPage>
       _dismissScreenTimer?.cancel();
     }
 
-    final isInBadQualityCall = cubit.processState.isInBadQualityCall;
+    final isInBadQualityCall =
+        state is Calling && cubit.processState.isInBadQualityCall;
 
-    if (!isInBadQualityCall || state is FinishedCalling) {
-      _hideSnackBar(context);
-    } else if (state is Calling && isInBadQualityCall) {
-      _showSnackBarForLowMos(context);
+    if (isInBadQualityCall && !_wasInBadQualityCall) {
       _metrics.track('ongoing-call-connectivity-warning-shown', {
         'call-id': state.voipCall?.callId,
         'mos': state.voipCall?.mos,
         'currentMos': state.voipCall?.currentMos,
+        ...state.voipCall.toQualityTrackMap(),
       });
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          context.msg.main.call.ongoing.connectionWarning.title,
+          Directionality.of(context),
+        ),
+      );
     }
+    _wasInBadQualityCall = isInBadQualityCall;
 
     _announceStateChanged(context, state);
   }
@@ -284,41 +285,15 @@ class _CallPageState extends State<_CallPage>
     unawaited(Navigator.pushNamed(context, _transferRoute));
   }
 
-  void _showSnackBarForLowMos(BuildContext context) {
-    if (_poorQualityCallTimer?.isActive == true) return;
+  void _showConnectionDetails(_ConnectionDetailsSource source) {
+    final call = context.read<CallerCubit>().processState.voipCall;
 
-    _poorQualityCallTimer = Timer(
-      _poorQualityMinimumDuration,
-      () {
-        final state = context.read<CallerCubit>().state;
-        final shouldNotifyUserAboutBadQualityCall =
-            state is CallProcessState && state.isInBadQualityCall;
-
-        setState(
-          () => isNotifyingUserAboutBadQualityCall =
-              shouldNotifyUserAboutBadQualityCall,
-        );
-
-        if (!shouldNotifyUserAboutBadQualityCall) return;
-
-        showSnackBar(
-          context,
-          duration: const Duration(days: 365),
-          icon: const FaIcon(FontAwesomeIcons.exclamation),
-          label: Text(context.msg.main.call.ongoing.connectionWarning.title),
-          padding: const EdgeInsets.only(right: 72),
-          excludeSemantics: true,
-        );
-      },
-    );
-  }
-
-  void _hideSnackBar(BuildContext context) {
-    if (isNotifyingUserAboutBadQualityCall) {
-      setState(() => isNotifyingUserAboutBadQualityCall = false);
-    }
-    _poorQualityCallTimer?.cancel();
-    ScaffoldMessenger.of(context).clearSnackBars();
+    _metrics.track('ongoing-call-connection-details-opened', {
+      'call-id': call?.callId,
+      'source': source.name,
+      ...call.toQualityTrackMap(),
+    });
+    unawaited(showConnectionQualitySheet(context));
   }
 
   @override
@@ -346,6 +321,7 @@ class _CallPageState extends State<_CallPage>
                         _CallHeader(
                           call: call,
                           state: state,
+                          onShowConnectionDetails: _showConnectionDetails,
                         ),
                       ],
                     ),
@@ -362,10 +338,6 @@ class _CallPageState extends State<_CallPage>
                     ),
                   ),
                 ),
-                AnimatedVisibility(
-                  visible: isNotifyingUserAboutBadQualityCall,
-                  child: const SizedBox(height: 100),
-                ),
               ],
             );
           },
@@ -375,14 +347,24 @@ class _CallPageState extends State<_CallPage>
   }
 }
 
+class _Keys {
+  const _Keys();
+
+  Key get duration => const Key('callDuration');
+}
+
+enum _ConnectionDetailsSource { warning, duration }
+
 class _CallHeader extends StatelessWidget {
   const _CallHeader({
     required this.call,
     required this.state,
+    required this.onShowConnectionDetails,
   });
 
   final Call call;
   final CallerState state;
+  final ValueChanged<_ConnectionDetailsSource> onShowConnectionDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -396,33 +378,63 @@ class _CallHeader extends StatelessWidget {
         ),
         child: Column(
           children: [
-            const Gap(12),
+            const Gap(16),
             Text(
               call.remotePartyHeading,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w300,
+                height: 1.2,
               ),
             ),
-            const Gap(2),
             Text(
               call.remotePartySubheading,
               style: const TextStyle(
                 fontSize: 16,
               ),
             ),
-            const Gap(4),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(13.5),
-                color: context.brandTheme.colors.primaryGradientStart,
+            const Gap(12),
+            GestureDetector(
+              onTap: () =>
+                  onShowConnectionDetails(_ConnectionDetailsSource.duration),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13.5),
+                  color: context.brandTheme.colors.primaryGradientStart,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: _CallDuration(key: CallPage.keys.duration),
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 4,
-              ),
-              child: const _CallDuration(),
+            ),
+            // Rebuilds on every update, as the audio stats aren't part of
+            // what CallProcessStateBuilder otherwise compares.
+            CallProcessStateBuilder(
+              includeCallDurationChanges: true,
+              builder: (context, state) {
+                final visible = state is Calling && state.isInBadQualityCall;
+
+                // Always takes up its space, so the call buttons and keypad
+                // don't move when the warning appears.
+                return IgnorePointer(
+                  ignoring: !visible,
+                  child: AnimatedOpacity(
+                    opacity: visible ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: ConnectionWarningPill(
+                        onPressed: () => onShowConnectionDetails(
+                          _ConnectionDetailsSource.warning,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
             const Gap(12),
           ],
@@ -433,7 +445,7 @@ class _CallHeader extends StatelessWidget {
 }
 
 class _CallDuration extends StatelessWidget {
-  const _CallDuration();
+  const _CallDuration({super.key});
 
   String _text(BuildContext context, CallProcessState state) {
     if (state is StartingCall) {
