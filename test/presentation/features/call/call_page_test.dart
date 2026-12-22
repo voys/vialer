@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
 import 'package:vialer/data/repositories/metrics/metrics.dart';
 import 'package:vialer/presentation/features/call/call_page.dart';
+import 'package:vialer/presentation/features/call/widgets/call_button.dart';
 import 'package:vialer/presentation/features/call/widgets/call_feedback/call_feedback.dart';
 import 'package:vialer/presentation/features/call/widgets/call_header_container.dart';
 import 'package:vialer/presentation/shared/controllers/caller/cubit.dart';
@@ -52,11 +53,12 @@ void main() {
 
   Future<void> openCallPage(
     WidgetTester tester,
-    CallProcessState state,
-  ) async {
+    CallProcessState state, {
+    Size size = const Size(390, 844),
+  }) async {
     // A phone sized screen, so the warning fits below the call actions.
     tester.view
-      ..physicalSize = const Size(1170, 2532)
+      ..physicalSize = size * 3
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
@@ -305,6 +307,20 @@ void main() {
 
       await tester.pumpAndSettle(const Duration(seconds: 1));
     });
+  });
+
+  testWidgets('hang up button stays on screen on a small phone', (
+    tester,
+  ) async {
+    // Taller than the smallest phones, as the test font is wider and wraps.
+    const size = Size(320, 620);
+    await openCallPage(tester, calling(call: call), size: size);
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.byType(CallButton)).bottom,
+      lessThanOrEqualTo(size.height),
+    );
   });
 
   group('poor connection warning', () {

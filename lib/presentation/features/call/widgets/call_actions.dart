@@ -176,7 +176,8 @@ class _CallActionButtons extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 48),
+              // Shrinks to keep the hang up button on small screens.
+              const Flexible(child: SizedBox(height: 48)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -220,7 +221,7 @@ class _CallActionButtons extends StatelessWidget {
                   const Spacer(),
                 ],
               ),
-              const SizedBox(height: 48),
+              const Flexible(child: SizedBox(height: 48)),
               Center(
                 child: CallButton.hangUp(
                   onPressed: state is! FinishedCalling
