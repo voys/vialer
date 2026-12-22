@@ -88,17 +88,12 @@ custom: # Custom properties to make workflows cleaner
       name: Calling our n8n webhook to inform of a new production build
       ignore_failure: true
       script: curl "https://n8n.eu-production.holodeck.voys.nl/webhook/codemagic-ios-build?build_id=${CM_BUILD_ID}"
-    - &generate_screenshots
+    - &generate_store_screenshots
       name: Generating store screenshots
       script: ./utils/bin/screenshots
-    - &generate_screenshot_collages
-      name: Generating screenshot collages
-      script: ./utils/bin/screenshots --collages-only --appearance=light,dark
-    - &render_main_screenshots
-      name: Rendering main's screenshots to compare with
-      script: ./utils/ci/codemagic/bin/render_main_screenshots.sh
-      # Without them the collages are still posted, just not compared.
-      ignore_failure: true
+    - &render_screenshots_to_compare
+      name: Rendering this branch's and main's screenshots
+      script: ./utils/ci/codemagic/bin/render_screenshots_to_compare.sh
     - &write_dependency_trees_to_artifacts
       name: Creating dependency tree files
       script: . utils/ci/codemagic/bin/create_dependency_tree_files.sh
@@ -414,7 +409,7 @@ workflows:
       - emulator_wtf_results/**
       - flutter_build_apk.log
 
-  generate-screenshots:
+  generate-store-screenshots:
     name: Generate Store Screenshots
     <<: *main_workflow
     environment:
@@ -429,17 +424,19 @@ workflows:
       - *prepare_environment_file
       - *configure_font_awesome_gitlab_access
       - *run_code_generators
-      - *generate_screenshots
+      - *generate_store_screenshots
     artifacts:
       - screenshots/screenshots.zip
     triggering:
+      cancel_previous_builds: true
       events:
         - push
       branch_patterns:
         - pattern: main
 
-  generate-screenshot-collages:
-    name: Generate Screenshot Collages
+  # Run via `.gitlab-ci.yml`
+  compare-screenshots:
+    name: Compare Screenshots With Main
     <<: *main_workflow
     environment:
       groups:
@@ -453,8 +450,7 @@ workflows:
       - *prepare_environment_file
       - *configure_font_awesome_gitlab_access
       - *run_code_generators
-      - *generate_screenshot_collages
-      - *render_main_screenshots
+      - *render_screenshots_to_compare
     artifacts:
       - screenshots/output/*/collage_*.png
       - screenshots/comparison.zip

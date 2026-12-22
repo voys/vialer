@@ -43,6 +43,12 @@ if [ -n "$SETS" ] && [ -z "$LANGUAGES" ]; then
     LANGUAGES="en"
 fi
 
+# One run for both platforms, which Flutter renders side by side.
+TESTS=""
+for platform in $PLATFORMS; do
+    TESTS="$TESTS screenshots/${platform}_test.dart"
+done
+
 if [ -x .fvm/flutter_sdk/bin/flutter ]; then
     FLUTTER=.fvm/flutter_sdk/bin/flutter
 else
@@ -58,18 +64,43 @@ for brand in $BRANDS; do
         echo "🚨 Unknown brand: $brand (brands/$brand.json does not exist)"
         exit 1
     fi
+done
 
-    # The app builds its theme once for the platform it starts on, so each
-    # platform is a run of its own.
-    for platform in $PLATFORMS; do
-        echo "📸 $brand on $platform"
-        $FLUTTER test screenshots/export_screenshots.dart \
-            --dart-define-from-file="brands/$brand.json" \
-            --dart-define=PLATFORM="$platform" \
+$FLUTTER pub get
+
+COPIES=$(mktemp -d)
+trap 'rm -rf "$COPIES"' EXIT
+
+# In a copy of the project, as Flutter runs that share a build folder overwrite
+# each other's files. The copies are clones, which take up no space.
+render() {
+    mkdir "$COPIES/$1"
+    find . -mindepth 1 -maxdepth 1 ! -name build ! -name .git \
+        -exec cp -Rc {} "$COPIES/$1/" \;
+
+    result=0
+    (
+        cd "$COPIES/$1" && $FLUTTER test --no-pub $TESTS \
+            --dart-define-from-file="brands/$1.json" \
             --dart-define=LANGUAGES="$LANGUAGES" \
             --dart-define=APPEARANCES="$APPEARANCES" \
             --dart-define=SETS="$SETS"
-    done
+    ) > "$COPIES/$1.log" 2>&1 || result=1
+
+    echo "📸 $1"
+    cat "$COPIES/$1.log"
+    [ $result = 0 ] || echo "🚨 Failed to render $1"
+    return $result
+}
+export -f render
+export COPIES FLUTTER TESTS LANGUAGES APPEARANCES SETS
+
+# Two brands at a time, as more overload Codemagic's machine and take longer.
+printf '%s\n' $BRANDS | xargs -P 2 -I {} bash -ec 'render "$1"' _ {}
+
+mkdir -p screenshots/output
+for brand in $BRANDS; do
+    cp -Rc "$COPIES/$brand/screenshots/output/" screenshots/output/
 done
 
 (cd screenshots/output && zip -qr ../screenshots.zip .)

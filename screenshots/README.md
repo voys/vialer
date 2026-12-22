@@ -1,7 +1,8 @@
-# Store screenshots
+# Screenshots
 
-Renders the App Store and Play Store screenshots from the real app screens,
-filled with invented data, without a device or simulator.
+Renders the real app screens, filled with invented data, without a device or
+simulator. They are the App Store and Play Store screenshots, and show which
+screens look different from main on merge requests that can change them.
 
 ```bash
 utils/bin/screenshots                    # every brand, platform and language
@@ -24,23 +25,32 @@ It needs macOS: the iOS sets are set in San Francisco, read from
 `/System/Library/Fonts`, and the Android sets in the Roboto that comes with the
 Flutter SDK.
 
-Every push to `main` runs the export on Codemagic's `generate-screenshots`
-workflow. Download `screenshots.zip` from that build's artefacts on Codemagic.
+## Store screenshots
 
-Every merge request gets a thread from Codemagic's
-`generate-screenshot-collages` workflow, saying which bare Android phone
-screens look different from main, with the changes marked, and holding all
-the collages. With differences it stays open for someone to resolve, without
-it is resolved straight away. Later pipelines update the same thread.
+Every push to `main` renders all of them on Codemagic's
+`generate-store-screenshots` workflow. Download `screenshots.zip` from that
+build's artefacts on Codemagic.
+
+## Comparing screenshots on merge requests
+
+The `compare-screenshots` job runs the Codemagic workflow of the same name and
+posts a thread on the merge request. It says which bare Android phone screens
+look different from main, with the changes marked, and holds all the collages.
+With differences it stays open for someone to resolve, without it is resolved
+straight away. Later pipelines update the same thread.
+
+The job only runs when files change that can affect the screens. They are
+compared with main as it was where the branch started, rendered in the same
+build by `render_screenshots_to_compare.sh`.
 
 ## How it works
 
-The export is a widget test, `export_screenshots.dart`, run once per brand and
-platform. It starts the app's own dependencies, then swaps the repositories that
-would reach the network, the phone or the VoIP library for the fakes in
-`src/fakes.dart`. The screens and their cubits are the app's own, so the images
-follow the app as it changes. A screen that starts depending on something new
-fails the export with the repository method that needs faking.
+The export is a widget test, `export_screenshots.dart`, run once per brand,
+with a test file per platform. It starts the app's own dependencies, then swaps
+the repositories that would reach the network, the phone or the VoIP library
+for the fakes in `src/fakes.dart`. The screens and their cubits are the app's
+own, so the images follow the app as it changes. A screen that starts depending
+on something new fails the export with the repository method that needs faking.
 
 The navigation bar is copied from `MainPage` into `src/navigation_shell.dart`,
 because `MainPage` itself starts the websocket, surveys and update checks.
