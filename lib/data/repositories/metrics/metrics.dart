@@ -136,10 +136,15 @@ class SegmentMetricsRepository extends MetricsRepository {
   Future<void> identify(
     User user, [
     Map<String, dynamic>? properties,
-  ]) async => _analytics?.identify(
-    userId: user.uuid,
-    userTraits: UserTraits(custom: properties),
-  );
+  ]) async {
+    await _analytics?.identify(
+      userId: user.uuid,
+      userTraits: UserTraits(custom: properties),
+    );
+    // Uploaded ahead of the events that follow, so Amplitude has the user
+    // properties before it processes them.
+    unawaited(_analytics?.flush());
+  }
 
   @override
   Future<void> track(
