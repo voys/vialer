@@ -127,7 +127,8 @@ void exportScreenshots(TargetPlatform platform) {
       debugDefaultTargetPlatformOverride = null;
       await tester.binding.setSurfaceSize(null);
     }
-  });
+    // Every language of the store sets can take longer than the default 10 minutes.
+  }, timeout: Timeout.none);
 }
 
 /// [all], or only those in [wanted], a comma separated list of names.
