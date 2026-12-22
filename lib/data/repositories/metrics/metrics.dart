@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:flutter_segment_sdk/flutter_segment.dart';
 import 'package:injectable/injectable.dart';
 import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
 import 'package:recase/recase.dart';
+import 'package:segment_analytics/analytics.dart';
+import 'package:segment_analytics/client.dart';
+import 'package:segment_analytics/event.dart';
+import 'package:segment_analytics/plugin.dart';
+import 'package:segment_analytics/state.dart';
 import 'package:vialer/dependency_locator.dart';
 
 import '../../models/user/settings/call_setting.dart';
@@ -104,6 +109,8 @@ class ConsoleLoggingMetricsRepository extends MetricsRepository {
 @Singleton(as: MetricsRepository)
 @noDebug
 class SegmentMetricsRepository extends MetricsRepository {
+  Analytics? _analytics;
+
   @override
   Future<void> initialize(String? key) async {
     assert(
@@ -111,33 +118,17 @@ class SegmentMetricsRepository extends MetricsRepository {
       'Unable to initialize Segment without a valid key.',
     );
 
-    unawaited(
-      Segment.config(
-        options: SegmentConfig(
-          writeKey: key ?? '',
-        ),
-      ),
-    );
-
-    unawaited(
-      Segment.setContext({
-        'ip': '0.0.0.0',
-        'device': {
-          'id': '',
-          'advertisingId': '',
-          'token': '',
-        },
-      }),
-    );
+    _analytics ??= createClient(Configuration(key ?? ''))
+      ..addPlugin(AnonymizeContext());
   }
 
   @override
   Future<void> identify(
     User user, [
     Map<String, dynamic>? properties,
-  ]) => Segment.identify(
+  ]) async => _analytics?.identify(
     userId: user.uuid,
-    traits: properties,
+    userTraits: UserTraits(custom: properties),
   );
 
   @override
@@ -147,7 +138,23 @@ class SegmentMetricsRepository extends MetricsRepository {
   ]) async {
     assert(eventName == eventName.paramCase, 'Event name not in param-casing.');
 
-    unawaited(Segment.track(eventName: eventName, properties: properties));
+    unawaited(_analytics?.track(eventName, properties: properties));
+  }
+}
+
+/// Leaves out what could identify the device from every event.
+@visibleForTesting
+class AnonymizeContext extends PlatformPlugin {
+  AnonymizeContext() : super(PluginType.enrichment);
+
+  @override
+  Future<RawEvent> execute(RawEvent event) async {
+    event.context?.custom['ip'] = '0.0.0.0';
+    event.context?.device
+      ?..id = ''
+      ..advertisingId = ''
+      ..token = '';
+    return event;
   }
 }
 

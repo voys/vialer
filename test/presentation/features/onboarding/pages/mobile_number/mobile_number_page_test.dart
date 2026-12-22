@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +14,7 @@ import 'package:vialer/presentation/features/onboarding/controllers/cubit.dart';
 import 'package:vialer/presentation/features/onboarding/controllers/mobile_number/country_field/cubit.dart';
 import 'package:vialer/presentation/features/onboarding/pages/mobile_number/mobile_number_page.dart';
 
+import '../../../../../domain/usecases/user/pigeon_host_api.dart';
 import '../../../../../mocks.dart';
 import '../../../../../test_factory.dart';
 import '../../helpers.dart';
@@ -60,16 +60,7 @@ void main() {
   });
 
   Future<OnboardingCubit> pumpPage(WidgetTester tester) async {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('country_codes'),
-      (_) async => ['en', 'NL', <String, String>{}],
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('country_codes'),
-        null,
-      ),
-    );
+    mockPigeonHostApi('NativeDevice.getRegion', reply: 'NL');
     final onboarding = await tester.pumpOnboardingStep(
       BlocProvider(
         create: (_) => CountriesCubit(),

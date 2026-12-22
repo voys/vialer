@@ -42,7 +42,7 @@ gradle.beforeProject { project ->
         }
 
         // AGP 9 fails the AAR metadata check for plugins compiled against an
-        // older SDK than their dependencies need (e.g. connection_network_type).
+        // older SDK than their dependencies need.
         project.androidComponents.finalizeDsl { android ->
             if (android.compileSdk != null && android.compileSdk < 36) {
                 android.compileSdk = 36

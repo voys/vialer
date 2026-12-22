@@ -217,14 +217,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
-  connection_network_type:
-    dependency: "direct main"
-    description:
-      name: connection_network_type
-      sha256: ab8da6d6ce43366df6c17d42bcfd3a1240d48f34be6e719fc67cb562b68a3fa6
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
   connectivity_plus:
     dependency: "direct main"
     description:
@@ -249,14 +241,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.2"
-  country_codes:
-    dependency: "direct main"
-    description:
-      name: country_codes
-      sha256: "80e441b8a4bec1e7a24d58955fe769e7c6199ffd025f4509d4172d8d0195dfc4"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.3.0"
   coverage:
     dependency: transitive
     description:
@@ -467,6 +451,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_fgbg:
+    dependency: transitive
+    description:
+      name: flutter_fgbg
+      sha256: "8e6707b853f8c3b8d8688f28836f2d34754b9084252eb2a9903491289eb97ba9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.0"
   flutter_inappwebview:
     dependency: "direct main"
     description:
@@ -680,14 +672,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.4.3"
-  flutter_segment_sdk:
-    dependency: "direct main"
-    description:
-      name: flutter_segment_sdk
-      sha256: c8c2db7b03281ba1d7094418c3b96fa26ad0d0efbcde46d84299dec1bdaadaed
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.13.5"
   flutter_svg:
     dependency: "direct main"
     description:
@@ -989,6 +973,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.1"
+  logger:
+    dependency: transitive
+    description:
+      name: logger
+      sha256: "2a0dc097e7b01d942475bdd552356db2d0f768b05540bd4b2b53f1840f2239a7"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.8.0"
   logging:
     dependency: "direct main"
     description:
@@ -1390,6 +1382,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0+2"
+  segment_analytics:
+    dependency: "direct main"
+    description:
+      name: segment_analytics
+      sha256: "991e1bddfe1c728c659e77f1d7e2782953b30cd468a535b50c3b1a30827bedbb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
   sentry:
     dependency: transitive
     description:

@@ -116,3 +116,14 @@ abstract class NativeClipboard {
   @asyncCallback
   bool hasPhoneNumber();
 }
+
+@HostApi()
+abstract class NativeDevice {
+  /// The ISO 3166-1 alpha-2 code of the region set on the device, which can
+  /// differ from the region of the preferred language.
+  String? getRegion();
+
+  /// The generation of the mobile data network: `2G`, `3G`, `4G`, `5G`, or
+  /// `other` when it is not known. Only meaningful on a mobile connection.
+  String getMobileNetworkGeneration();
+}

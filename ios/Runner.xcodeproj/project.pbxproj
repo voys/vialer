@@ -16,6 +16,7 @@
 		5C12BB9C28F45B4F00053E2F /* ringback.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5C12BB9B28F45B4F00053E2F /* ringback.wav */; };
 		5C1A6765272441C70079B4D1 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1A6764272441C70079B4D1 /* Logger.swift */; };
 		5C5B39A22823B94D0052D50F /* SystemTones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C5B39A12823B94D0052D50F /* SystemTones.swift */; };
+		A1C4E7B42F1D3A5C00D6E8F1 /* DeviceApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C4E7B32F1D3A5C00D6E8F1 /* DeviceApi.swift */; };
 		5C6D441028DE1D1D002F5590 /* ContactImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6D440F28DE1D1D002F5590 /* ContactImporter.swift */; };
 		5CBBC03D27F1B06B00A7BB7C /* Segment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CBBC03C27F1B06B00A7BB7C /* Segment.swift */; };
 		5CF09A4B280EEBF9009B3C9C /* ringtone.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5CF09A4A280EEBF9009B3C9C /* ringtone.wav */; };
@@ -26,6 +27,7 @@
 		83D3A6E22788938200D18E8D /* Middleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D3A6E12788938100D18E8D /* Middleware.swift */; };
 		83D3A6E42788940400D18E8D /* FlutterSharedPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D3A6E32788940400D18E8D /* FlutterSharedPreferences.swift */; };
 		84705667B0C3F5B0084ABB79 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 5FC90FB2CD28A595A218843A /* Alamofire */; };
+		A1C4E7B22F1D3A5C00D6E8F1 /* Segment in Frameworks */ = {isa = PBXBuildFile; productRef = A1C4E7B12F1D3A5C00D6E8F1 /* Segment */; };
 		8FDF25FD2B8E0DB600436528 /* ClipboardApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDF25FC2B8E0DB600436528 /* ClipboardApi.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -72,6 +74,7 @@
 		5C12BB9B28F45B4F00053E2F /* ringback.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ringback.wav; sourceTree = "<group>"; };
 		5C1A6764272441C70079B4D1 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
 		5C5B39A12823B94D0052D50F /* SystemTones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemTones.swift; sourceTree = "<group>"; };
+		A1C4E7B32F1D3A5C00D6E8F1 /* DeviceApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceApi.swift; sourceTree = "<group>"; };
 		5C6D440F28DE1D1D002F5590 /* ContactImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactImporter.swift; sourceTree = "<group>"; };
 		5CBBC03C27F1B06B00A7BB7C /* Segment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Segment.swift; sourceTree = "<group>"; };
 		5CF09A4A280EEBF9009B3C9C /* ringtone.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ringtone.wav; sourceTree = "<group>"; };
@@ -117,6 +120,7 @@
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				27F867CA35416CD7EFB0A536 /* Pods_Runner.framework in Frameworks */,
 				84705667B0C3F5B0084ABB79 /* Alamofire in Frameworks */,
+				A1C4E7B22F1D3A5C00D6E8F1 /* Segment in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -209,6 +213,7 @@
 				83D3A6E12788938100D18E8D /* Middleware.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				5C5B39A12823B94D0052D50F /* SystemTones.swift */,
+				A1C4E7B32F1D3A5C00D6E8F1 /* DeviceApi.swift */,
 				5C6D440F28DE1D1D002F5590 /* ContactImporter.swift */,
 				1A55D21D2B7D2143006BBEFB /* Error.swift */,
 				8FDF25FC2B8E0DB600436528 /* ClipboardApi.swift */,
@@ -292,6 +297,7 @@
 			packageProductDependencies = (
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
 				5FC90FB2CD28A595A218843A /* Alamofire */,
+				A1C4E7B12F1D3A5C00D6E8F1 /* Segment */,
 			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
@@ -354,6 +360,7 @@
 			packageReferences = (
 				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
 				5A163BD2C9A78E46C8E6498A /* XCRemoteSwiftPackageReference "Alamofire" */,
+				A1C4E7B02F1D3A5C00D6E8F1 /* XCRemoteSwiftPackageReference "analytics-swift" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -400,22 +407,10 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/Amplitude/Amplitude.framework",
-				"${BUILT_PRODUCTS_DIR}/Analytics/Segment.framework",
-				"${BUILT_PRODUCTS_DIR}/AnalyticsConnector/AnalyticsConnector.framework",
-				"${BUILT_PRODUCTS_DIR}/ReachabilitySwift/Reachability.framework",
-				"${BUILT_PRODUCTS_DIR}/connection_network_type/connection_network_type.framework",
-				"${BUILT_PRODUCTS_DIR}/country_codes/country_codes.framework",
 				"${BUILT_PRODUCTS_DIR}/le/le.framework",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Amplitude.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Segment.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AnalyticsConnector.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Reachability.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/connection_network_type.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/country_codes.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/le.framework",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -515,6 +510,7 @@
 				1A55D2202B7D21BF006BBEFB /* Pigeon.swift in Sources */,
 				D4066D5E27DF49BE0006BF36 /* Metrics.swift in Sources */,
 				5C5B39A22823B94D0052D50F /* SystemTones.swift in Sources */,
+				A1C4E7B42F1D3A5C00D6E8F1 /* DeviceApi.swift in Sources */,
 				8FDF25FD2B8E0DB600436528 /* ClipboardApi.swift in Sources */,
 				D4066D6227DF50A60006BF36 /* CallScreenBehaviorApi.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
@@ -1017,6 +1013,14 @@
 				minimumVersion = 5.11.0;
 			};
 		};
+		A1C4E7B02F1D3A5C00D6E8F1 /* XCRemoteSwiftPackageReference "analytics-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/segmentio/analytics-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.10.4;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1024,6 +1028,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5A163BD2C9A78E46C8E6498A /* XCRemoteSwiftPackageReference "Alamofire" */;
 			productName = Alamofire;
+		};
+		A1C4E7B12F1D3A5C00D6E8F1 /* Segment */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1C4E7B02F1D3A5C00D6E8F1 /* XCRemoteSwiftPackageReference "analytics-swift" */;
+			productName = Segment;
 		};
 		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;

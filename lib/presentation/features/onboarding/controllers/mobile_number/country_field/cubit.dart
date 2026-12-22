@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:country_codes/country_codes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_libphonenumber/flutter_libphonenumber.dart';
 import 'package:vialer/data/models/user/settings/call_setting.dart';
 import 'package:vialer/data/models/user/user.dart';
 import 'package:vialer/domain/usecases/user/get_logged_in_user.dart';
 import 'package:vialer/domain/util/phone_number.dart';
+import 'package:vialer/presentation/util/pigeon.dart';
 
 import '../../../../../../../data/models/onboarding/country.dart';
 import '../../../../../../../domain/usecases/onboarding/get_countries.dart';
@@ -103,16 +103,14 @@ class CountriesCubit extends Cubit<CountryFieldState> {
 }
 
 extension PreferredCountry on Iterable<Country> {
-  /// Retrieves the preferred current country based on the device's locale.
+  /// Retrieves the preferred current country based on the device's region.
   ///
-  /// This method initializes the country codes and then retrieves the ISO code of the device's locale.
-  /// It then searches for the first country in the list that matches the ISO code.
+  /// It searches for the first country in the list that matches the region.
   /// If no match is found, it returns the first country in the list.
   ///
   /// Returns the preferred current country.
   Future<Country> getPreferredCurrentCountry() async {
-    await CountryCodes.init();
-    final countryIsoCode = CountryCodes.detailsForLocale().alpha2Code;
+    final countryIsoCode = await NativeDevice().getRegion();
 
     return firstWhere(
       (Country country) => country.isoCode == countryIsoCode,

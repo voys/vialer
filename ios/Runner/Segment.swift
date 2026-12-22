@@ -4,13 +4,10 @@ import Segment
 class Segment {
 
     private var isIdentified = false
-    private var isInitialized: Bool {
-        SEGState.sharedInstance().configuration != nil
-    }
-    
+    private var analytics: Analytics?
+
     private let logger: Logger
     private let prefs: FlutterSharedPreferences
-    private let options = ["context": ["ip": "0.0.0.0", "device": ["id":"", "advertisingId":"", "token":""]]]
 
     init(logger: Logger, prefs: FlutterSharedPreferences) {
         self.logger = logger
@@ -18,7 +15,7 @@ class Segment {
     }
 
     func initialize() {
-        if isInitialized {
+        if analytics != nil {
             return
         }
         
@@ -28,11 +25,15 @@ class Segment {
             return
         }
 
-        let configuration = AnalyticsConfiguration(writeKey: Segment.key!)
-        configuration.trackApplicationLifecycleEvents = false
-        configuration.recordScreenViews = false
-        configuration.flushAt = 1
-        Analytics.setup(with: configuration)
+        // On by default, this reports the usage of the SDK itself to Segment.
+        Telemetry.shared.enable = false
+
+        let configuration = Configuration(writeKey: Segment.key!)
+            .setTrackedApplicationLifecycleEvents(.none)
+            .flushAt(1)
+        let analytics = Analytics(configuration: configuration)
+        analytics.add(plugin: AnonymizeContext())
+        self.analytics = analytics
     }
 
     func track(event: String, properties: [String : Any]) {
@@ -41,19 +42,19 @@ class Segment {
 
         initialize()
 
-        if !isInitialized {
+        guard let analytics = analytics else {
             logger.writeLog("Segment not initialized, logging event: \(event) with properties: \(properties)")
             return
         }
         
         logger.writeLog("Native Segment Event: \(event) with properties: \(properties)")
         
-        self.identifyIfNecessary {
-            Analytics.shared().track(event, properties: properties, options: self.options)
+        self.identifyIfNecessary(analytics) {
+            analytics.track(name: event, properties: properties)
         }
     }
 
-    func identifyIfNecessary(_ callback: @escaping () -> Void) {
+    private func identifyIfNecessary(_ analytics: Analytics, _ callback: @escaping () -> Void) {
         if isIdentified {
             callback()
             return
@@ -69,7 +70,7 @@ class Segment {
             return
         }
 
-        Analytics.shared().identify(userUuid, traits: nil, options: options)
+        analytics.identify(userId: userUuid)
         isIdentified = true
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
@@ -78,4 +79,27 @@ class Segment {
     }
 
     private static let key = Bundle.main.infoDictionary?["Segment Key"] as? String
+}
+
+/// Leaves out what could identify the device from every event.
+private class AnonymizeContext: Plugin {
+    let type = PluginType.enrichment
+    weak var analytics: Analytics?
+
+    func execute<T: RawEvent>(event: T?) -> T? {
+        guard var event = event else { return nil }
+
+        var context = event.context?.dictionaryValue ?? [:]
+        var device = context["device"] as? [String: Any] ?? [:]
+        device["id"] = ""
+        device["advertisingId"] = ""
+        device["token"] = ""
+        context["device"] = device
+        context["ip"] = "0.0.0.0"
+
+        // Rather no event than one with the original context.
+        guard let anonymized = try? JSON(context) else { return nil }
+        event.context = anonymized
+        return event
+    }
 }

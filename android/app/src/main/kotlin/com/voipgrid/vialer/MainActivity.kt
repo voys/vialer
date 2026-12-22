@@ -101,6 +101,8 @@ class MainActivity : FlutterActivity(), CallScreenBehavior {
                 App.middleware.unregister(appAccountId)
         })
 
+        NativeDevice.setUp(binaryMessenger, Device(this))
+
         nativeToFlutter = NativeToFlutter(binaryMessenger);
 
         NativeClipboard.setUp(binaryMessenger, object : NativeClipboard {

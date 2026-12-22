@@ -109,10 +109,9 @@ void mockPlatformChannels() {
     );
   }
 
-  // The device's language, country and localized country names, for the
-  // country the mobile number field starts on.
-  messenger.setMockMethodCallHandler(
-    const MethodChannel('country_codes'),
-    (_) async => ['nl', 'NL', <String, String>{}],
+  // The device's region, for the country the mobile number field starts on.
+  messenger.setMockMessageHandler(
+    'dev.flutter.pigeon.vialer.NativeDevice.getRegion',
+    (_) async => const StandardMessageCodec().encodeMessage(['NL']),
   );
 }

@@ -86,6 +86,7 @@ import UserNotifications
         MiddlewareRegistrarSetup.setUp(binaryMessenger: messenger, api: middleware)
         nativeToFlutter = NativeToFlutter(binaryMessenger: messenger)
         NativeClipboardSetup.setUp(binaryMessenger: messenger, api: NativeClipboardApi())
+        NativeDeviceSetup.setUp(binaryMessenger: messenger, api: DeviceApi())
 
         if let number = pendingStartCallNumber {
             pendingStartCallNumber = nil

@@ -167,18 +167,3 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
     implementation 'com.google.firebase:firebase-messaging-ktx:23.4.1'
 }
-
-configurations.all {
-    // Segment pulls in this "appsflyer" library as an integration, this is flagged by Google Play
-    // as an "ad SDK". This doesn't really seem to be the case but we don't use these integrations
-    // so we will just make sure they are excluded.
-    exclude group: "com.appsflyer", module: "segment-android-integration"
-
-    // We will also be cautious and remove the Amplitude integrations, because it does a pretty
-    // similar thing to AppsFlyer so could be flagged in the future.
-    //
-    // Note: We use Amplitude internally but all this data is funneled through Segment, we don't
-    // send any data to Amplitude directly so don't need any integrations in the app itself.
-    exclude group: "com.amplitude", module: "android-sdk"
-    exclude group: "com.segment.analytics.android.integrations", module: "amplitude"
-}

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_libphonenumber/flutter_libphonenumber.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -9,6 +8,7 @@ import 'package:vialer/data/repositories/user/settings/settings_repository.dart'
 import 'package:vialer/dependency_locator.dart';
 import 'package:vialer/presentation/features/onboarding/controllers/mobile_number/country_field/cubit.dart';
 
+import '../../../../../../domain/usecases/user/pigeon_host_api.dart';
 import '../../../../../../mocks.dart';
 import '../../../../../../test_factory.dart';
 import '../../../../../../utils/dependency_locator.dart';
@@ -48,7 +48,6 @@ void main() {
   ];
 
   late MockCountryRepository countryRepository;
-  late String deviceCountryCode;
 
   setUpAll(() async {
     // The phone number formatting needs the country metadata the plugin
@@ -75,16 +74,7 @@ void main() {
   });
 
   setUp(() async {
-    deviceCountryCode = 'DE';
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('country_codes'),
-          (call) async => ['en', deviceCountryCode, <String, String>{}],
-        );
-    addTearDown(
-      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(const MethodChannel('country_codes'), null),
-    );
+    mockDeviceRegion('DE');
 
     await registerInMemoryStorage(user: TestFactory.user());
     await setMobileNumber(TestFactory.mobileNumber);
@@ -141,7 +131,7 @@ void main() {
       'chooses the first country when the device country is not listed',
       () async {
         await setMobileNumber('');
-        deviceCountryCode = 'FR';
+        mockDeviceRegion('FR');
         final cubit = await createCubit();
 
         expect(await cubit.chooseCountryBasedOnUser(), belgium);
@@ -200,6 +190,9 @@ void main() {
     expect(netherlands.flag, '🇳🇱');
   });
 }
+
+void mockDeviceRegion(String region) =>
+    mockPigeonHostApi('NativeDevice.getRegion', reply: region);
 
 Future<void> setMobileNumber(String number) =>
     dependencyLocator<SettingsRepository>().change(

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_phone_lib/flutter_phone_lib.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -17,6 +16,7 @@ import 'package:vialer/data/repositories/user/info/build_info_repository.dart';
 import 'package:vialer/data/repositories/user/permissions/permission_repository.dart';
 import 'package:vialer/domain/usecases/calling/voip/register_to_middleware.dart';
 
+import '../../../../domain/usecases/user/pigeon_host_api.dart';
 import '../../../../mocks.dart';
 import '../../../../test_factory.dart';
 import '../../../../utils/dependency_locator.dart';
@@ -37,11 +37,7 @@ class CallerDependencies {
   void register() {
     TestWidgetsFlutterBinding.ensureInitialized();
     // Asked when tracking a finished VoIP call.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('connection_network_type'),
-          (_) async => 'wifi',
-        );
+    mockPigeonHostApi('NativeDevice.getMobileNetworkGeneration', reply: '4G');
 
     registerMock<VoipRepository>(voip);
     registerMock<MetricsRepository>(metrics);

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:segment_analytics/event.dart';
 import 'package:vialer/data/models/user/settings/app_setting.dart';
 import 'package:vialer/data/models/user/settings/call_setting.dart';
 import 'package:vialer/data/models/user/user.dart';
@@ -95,6 +96,43 @@ void main() {
 
     test('initializes without a key', () {
       expect(metrics.initialize(null), completes);
+    });
+  });
+
+  test('$AnonymizeContext leaves out what identifies the device', () async {
+    final event = TrackEvent('call-initiated')
+      ..context = Context(
+        ContextApp('', '', '', ''),
+        ContextDevice(
+          'Google',
+          'Pixel',
+          'Pixel',
+          'android',
+          id: 'device-id',
+          advertisingId: 'advertising-id',
+          token: 'token',
+        ),
+        ContextLibrary('', ''),
+        'nl',
+        ContextNetwork(true, false, false),
+        ContextOS('Android', '16'),
+        ContextScreen(0, 0),
+        'Europe/Amsterdam',
+        UserTraits(),
+      );
+
+    final anonymized = await AnonymizeContext().execute(event);
+
+    final context = anonymized.context!.toJson();
+    expect(context, containsPair('ip', '0.0.0.0'));
+    expect(context['device'], {
+      'id': '',
+      'advertisingId': '',
+      'token': '',
+      'manufacturer': 'Google',
+      'model': 'Pixel',
+      'name': 'Pixel',
+      'type': 'android',
     });
   });
 }

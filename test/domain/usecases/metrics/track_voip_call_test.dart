@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_phone_lib/flutter_phone_lib.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -10,29 +9,28 @@ import 'package:vialer/domain/usecases/metrics/track_voip_call.dart';
 import '../../../mocks.dart';
 import '../../../test_factory.dart';
 import '../../../utils/dependency_locator.dart';
+import '../user/pigeon_host_api.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late MockMetricsRepository metrics;
+  late MockConnectivityRepository connectivity;
 
   setUp(() {
     metrics = MockMetricsRepository();
     registerMock<MetricsRepository>(metrics);
-    final connectivity = MockConnectivityRepository();
+    connectivity = MockConnectivityRepository();
     registerMock<ConnectivityRepository>(connectivity);
     when(
       connectivity.currentType,
     ).thenAnswer((_) async => ConnectivityType.mobile);
   });
 
-  void respondWithNetworkStatus(String status) {
-    const channel = MethodChannel('connection_network_type');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel, (_) async => status);
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-  }
+  List<Object?> mockMobileNetwork(String generation) => mockPigeonHostApi(
+    'NativeDevice.getMobileNetworkGeneration',
+    reply: generation,
+  );
 
   Future<Map<String, dynamic>> trackCall({
     Set<AudioRoute> usedRoutes = const {},
@@ -55,7 +53,7 @@ void main() {
   }
 
   test('tracks how the call went', () async {
-    respondWithNetworkStatus('mobile4G');
+    mockMobileNetwork('4G');
 
     final properties = await trackCall(
       usedRoutes: {AudioRoute.phone, AudioRoute.bluetooth},
@@ -86,7 +84,7 @@ void main() {
   });
 
   test('tracks the connection quality and audio stats', () async {
-    respondWithNetworkStatus('mobile4G');
+    mockMobileNetwork('4G');
     final call = TestFactory.withSustainedQuality(
       TestFactory.voipCall(
         audioStats: const AudioStats(
@@ -117,7 +115,7 @@ void main() {
   });
 
   test('leaves out bluetooth details when none was used', () async {
-    respondWithNetworkStatus('mobile4G');
+    mockMobileNetwork('4G');
 
     final properties = await trackCall();
 
@@ -126,20 +124,23 @@ void main() {
     expect(properties['bluetooth-device-list'], '');
   });
 
-  for (final (status, tracked) in [
-    ('mobile2G', '2G'),
-    ('mobile3G', '3G'),
-    ('mobile5G', '5G'),
-    ('mobileOther', 'other'),
-    ('wifi', null),
-    ('unreach', null),
-  ]) {
-    test('tracks a $status network as $tracked', () async {
-      respondWithNetworkStatus(status);
+  test('tracks the generation of the mobile network', () async {
+    mockMobileNetwork('5G');
+
+    final properties = await trackCall();
+
+    expect(properties['mobile-data-connectivity-type'], '5G');
+  });
+
+  for (final type in [ConnectivityType.wifi, ConnectivityType.none]) {
+    test('tracks no mobile network when connected to ${type.name}', () async {
+      final asked = mockMobileNetwork('4G');
+      when(connectivity.currentType).thenAnswer((_) async => type);
 
       final properties = await trackCall();
 
-      expect(properties['mobile-data-connectivity-type'], tracked);
+      expect(properties['mobile-data-connectivity-type'], isNull);
+      expect(asked, isEmpty);
     });
   }
 }
