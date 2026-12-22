@@ -6,9 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:recase/recase.dart';
+import 'package:vialer/data/API/resgate/resgate.dart';
 import 'package:vialer/data/models/colltacts/colltact_tab.dart';
+import 'package:vialer/data/models/event/event_bus.dart';
+import 'package:vialer/data/models/feedback/call_problem.dart';
+import 'package:vialer/data/models/feedback/survey/survey.dart';
+import 'package:vialer/data/models/feedback/survey/survey_trigger.dart';
 import 'package:vialer/data/models/onboarding/step.dart';
+import 'package:vialer/data/models/relations/events/colleague_list_did_change.dart';
 import 'package:vialer/data/models/relations/user_availability_status.dart';
+import 'package:vialer/data/models/user/connectivity/connectivity_type.dart';
+import 'package:vialer/data/models/user/permissions/permission.dart';
+import 'package:vialer/data/models/user/permissions/permission_status.dart';
 import 'package:vialer/data/models/user/settings/app_setting.dart';
 import 'package:vialer/data/repositories/legacy/storage.dart';
 import 'package:vialer/data/repositories/user/settings/settings_repository.dart';
@@ -16,21 +25,36 @@ import 'package:vialer/dependency_locator.dart';
 import 'package:vialer/presentation/features/business_availability/controllers/temporary_redirect/cubit.dart';
 import 'package:vialer/presentation/features/business_availability/pages/temporary_redirect/page.dart';
 import 'package:vialer/presentation/features/call/call_page.dart';
+import 'package:vialer/presentation/features/call/widgets/call_feedback/call_feedback.dart';
+import 'package:vialer/presentation/features/call/widgets/call_feedback/select_call_problem.dart';
+import 'package:vialer/presentation/features/call/widgets/outgoing_number_prompt/expanded_list.dart';
 import 'package:vialer/presentation/features/colltacts/pages/colltacts_page.dart';
+import 'package:vialer/presentation/features/colltacts/widgets/colltact_list/widget.dart';
+import 'package:vialer/presentation/features/colltacts/widgets/edit_shared_contact/page.dart';
+import 'package:vialer/presentation/features/contacts_survey/contacts_survey.dart';
 import 'package:vialer/presentation/features/dialer/dialer_page.dart';
 import 'package:vialer/presentation/features/main_page.dart';
 import 'package:vialer/presentation/features/onboarding/controllers/cubit.dart';
 import 'package:vialer/presentation/features/onboarding/pages/login/login_page.dart';
 import 'package:vialer/presentation/features/onboarding/widgets/page.dart';
 import 'package:vialer/presentation/features/recent/recent_calls_page.dart';
+import 'package:vialer/presentation/features/recent/widgets/popup_menu.dart';
 import 'package:vialer/presentation/features/settings/pages/client.dart';
 import 'package:vialer/presentation/features/settings/pages/settings.dart';
 import 'package:vialer/presentation/features/settings/widgets/settings_button.dart';
 import 'package:vialer/presentation/features/settings/widgets/tile/change_password.dart';
 import 'package:vialer/presentation/features/settings/widgets/tile/link/sub_page.dart';
+import 'package:vialer/presentation/features/settings/widgets/tile/mobile_number.dart';
+import 'package:vialer/presentation/features/settings/widgets/tile/outgoing_number.dart';
+import 'package:vialer/presentation/features/survey/widgets/dialog.dart';
 import 'package:vialer/presentation/resources/localizations.dart';
 import 'package:vialer/presentation/resources/theme.dart';
 import 'package:vialer/presentation/shared/controllers/caller/cubit.dart';
+import 'package:vialer/presentation/shared/controllers/user_availability_status_builder/cubit.dart';
+import 'package:vialer/presentation/shared/pages/caller/confirm/confirm_page.dart';
+import 'package:vialer/presentation/shared/widgets/app_update_checker/release_notes_dialog.dart';
+import 'package:vialer/presentation/shared/widgets/connectivity_alert.dart';
+import 'package:vialer/presentation/shared/widgets/notice/widget.dart';
 import 'package:vialer/presentation/shared/widgets/stylized_switch.dart';
 
 import 'demo_data.dart';
@@ -56,18 +80,49 @@ class Screenshot {
 
 /// In the order the stores show them.
 final screenshots = [
-  Screenshot(
-    'dialer',
-    (locale) => DemoApp(
-      locale: locale,
-      // How another app hands the dialer a number.
-      arguments: DemoData.dialing,
-      home: const _Dialer(),
-    ),
-  ),
+  const Screenshot('dialer', _dialing),
   Screenshot(
     'dialer_empty',
     (locale) => DemoApp(locale: locale, home: const _Dialer()),
+  ),
+  Screenshot(
+    'dialer_outgoing_number',
+    _dialing,
+    then: (tester) => tester.tap(find.byIcon(FontAwesomeIcons.solidPhone.data)),
+  ),
+  Screenshot(
+    'dialer_all_outgoing_numbers',
+    _dialing,
+    then: (tester) async {
+      await tester.tap(find.byIcon(FontAwesomeIcons.solidPhone.data));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExpandedList),
+          matching: find.byType(ElevatedButton),
+        ),
+      );
+    },
+  ),
+  Screenshot(
+    'dialer_confirm_without_voip',
+    _dialing,
+    then: (tester) async => unawaited(
+      Navigator.of(tester.element(find.byType(DialerPage))).push(
+        ConfirmPageRoute(
+          destination: DemoData.dialing,
+          origin: CallOrigin.dialer,
+        ),
+      ),
+    ),
+  ),
+  Screenshot(
+    'dialer_no_permission',
+    (locale) => DemoApp(
+      locale: locale,
+      callerState: const NoPermission(dontAskAgain: false),
+      home: const _Dialer(),
+    ),
   ),
   Screenshot('call', (locale) => _call(locale, DemoData.ongoingCall)),
   Screenshot(
@@ -97,8 +152,104 @@ final screenshots = [
     then: (tester) => tester.tap(find.byIcon(Icons.dialpad)),
   ),
   Screenshot(
+    'call_poor_connection',
+    (locale) => _call(locale, DemoData.ongoingCall),
+    then: (tester) async {
+      (tester.element(find.byType(CallPage)).read<CallerCubit>()
+              as DemoCallerCubit)
+          .moveTo(
+            Calling(
+              origin: CallOrigin.incoming,
+              voip: DemoData.poorQualityCall,
+            ),
+          );
+      // The warning only comes once the connection has been poor for a while.
+      await tester.pump(const Duration(seconds: badCallQualityMinDuration + 1));
+    },
+  ),
+  Screenshot(
+    'call_transfer',
+    (locale) => _call(locale, DemoData.ongoingCall),
+    then: _openTransfer,
+  ),
+  Screenshot(
+    'call_transfer_contacts',
+    (locale) => _call(locale, DemoData.ongoingCall),
+    then: (tester) async {
+      await _openTransfer(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(FontAwesomeIcons.addressBook.data));
+    },
+  ),
+  Screenshot(
+    'call_transferring',
+    (locale) => DemoApp(
+      locale: locale,
+      callerState: AttendedTransferStarted(
+        origin: CallOrigin.incoming,
+        voip: DemoData.transferringCall,
+      ),
+      home: const CallPage(),
+    ),
+  ),
+  const Screenshot('call_ended', _endedCall),
+  const Screenshot('call_feedback', _endedCall, then: _askForFeedback),
+  Screenshot(
+    'call_feedback_problem',
+    _endedCall,
+    then: (tester) async {
+      await _askForFeedback(tester);
+      await _rateBadly(tester);
+    },
+  ),
+  Screenshot(
+    'call_feedback_audio_problems',
+    _endedCall,
+    then: (tester) async {
+      await _askForFeedback(tester);
+      await _rateBadly(tester);
+      await _chooseProblem(tester, CallProblem.audioProblem);
+    },
+  ),
+  Screenshot(
+    'call_feedback_thank_you',
+    _endedCall,
+    then: (tester) async {
+      await _askForFeedback(tester);
+      await _rateBadly(tester);
+      await _chooseProblem(tester, CallProblem.noAudio);
+    },
+  ),
+  Screenshot(
     'contacts',
     (locale) => _colltacts(locale, ColltactTab.contacts),
+  ),
+  Screenshot(
+    'contacts_search',
+    (locale) => _colltacts(locale, ColltactTab.contacts),
+    then: (tester) => _search(tester, 'an'),
+  ),
+  Screenshot(
+    'contacts_search_no_results',
+    (locale) => _colltacts(locale, ColltactTab.contacts),
+    then: (tester) => _search(tester, 'Xavier'),
+  ),
+  Screenshot(
+    'contacts_no_permission',
+    (locale) => _colltacts(
+      locale,
+      ColltactTab.contacts,
+      contactsPermission: PermissionStatus.denied,
+    ),
+  ),
+  Screenshot(
+    'contacts_limited_permission',
+    (locale) => _colltacts(
+      locale,
+      ColltactTab.contacts,
+      contactsPermission: PermissionStatus.limited,
+    ),
+    platform: TargetPlatform.iOS,
   ),
   Screenshot(
     'contact_details',
@@ -111,6 +262,19 @@ final screenshots = [
     (locale) => _colltacts(locale, ColltactTab.colleagues),
   ),
   Screenshot(
+    'colleagues_not_up_to_date',
+    (locale) => _colltacts(locale, ColltactTab.colleagues),
+    then: (tester) async {
+      final resgate = dependencyLocator<Resgate>() as DemoResgate
+        ..isConnected = false;
+      dependencyLocator<EventBus>().broadcast(
+        ColleagueListDidChangeEvent(DemoData.colleagues),
+      );
+      await tester.pumpAndSettle();
+      resgate.isConnected = true;
+    },
+  ),
+  Screenshot(
     'colleague_details',
     (locale) => _colltacts(locale, ColltactTab.colleagues),
     then: (tester) => tester.tap(find.text(DemoData.colleagues.first.name)),
@@ -119,7 +283,73 @@ final screenshots = [
     'shared_contacts',
     (locale) => _colltacts(locale, ColltactTab.sharedContact),
   ),
+  Screenshot(
+    'shared_contact_details',
+    (locale) => _colltacts(locale, ColltactTab.sharedContact),
+    then: _openSharedContact,
+  ),
+  Screenshot(
+    'shared_contact_add',
+    (locale) => _colltacts(locale, ColltactTab.sharedContact),
+    then: (tester) => tester.tap(
+      find.descendant(
+        of: find.byType(SharedContactItemList),
+        matching: find.byType(SettingsButton),
+      ),
+    ),
+  ),
+  Screenshot(
+    'shared_contact_edit',
+    (locale) => _colltacts(locale, ColltactTab.sharedContact),
+    then: _editSharedContact,
+  ),
+  Screenshot(
+    'shared_contact_delete',
+    (locale) => _colltacts(locale, ColltactTab.sharedContact),
+    then: (tester) async {
+      await _editSharedContact(tester);
+      await _tapVisible(
+        tester,
+        find.text(
+          tester
+              .element(find.byType(EditSharedContactPage))
+              .msg
+              .main
+              .contacts
+              .sharedContacts
+              .form
+              .deleteContactButtonTitle,
+        ),
+      );
+    },
+  ),
   Screenshot('recents', (locale) => _recents(locale)),
+  Screenshot('recents_empty', (locale) => _recents(locale, isEmpty: true)),
+  Screenshot(
+    'recents_menu',
+    (locale) => _recents(locale),
+    then: (tester) => tester.tap(find.byType(RecentItemPopupMenu).first),
+  ),
+  Screenshot(
+    'recents_call_details',
+    (locale) => _recents(locale),
+    then: (tester) async {
+      await tester.tap(find.byType(RecentItemPopupMenu).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(FontAwesomeIcons.waveformLines.data));
+    },
+  ),
+  Screenshot(
+    'recents_no_microphone_permission',
+    (locale) => _recents(
+      locale,
+      permissions: const {Permission.microphone: PermissionStatus.denied},
+    ),
+  ),
+  Screenshot(
+    'recents_no_connection',
+    (locale) => _recents(locale, connectivity: ConnectivityType.none),
+  ),
   Screenshot(
     'recents_missed',
     (locale) => _recents(locale, onlyMissed: true),
@@ -148,6 +378,17 @@ final screenshots = [
     ),
   ),
   Screenshot(
+    'settings_device_offline',
+    (locale) => _settings(locale),
+    then: (tester) => tester
+        .element(find.byType(SettingsPage))
+        .read<UserAvailabilityStatusCubit>()
+        .check(
+          availability: DemoData.availability,
+          isRingingDeviceOffline: true,
+        ),
+  ),
+  Screenshot(
     'settings_app_preferences',
     (locale) => _settings(locale),
     then: (tester) => _openSettingsSubPage(
@@ -159,6 +400,16 @@ final screenshots = [
     'settings_user',
     (locale) => _settings(locale),
     then: (tester) => _openSettingsSubPage(tester, FontAwesomeIcons.circleUser),
+  ),
+  Screenshot(
+    'settings_mobile_number',
+    (locale) => _settings(locale),
+    then: (tester) => _openUserSetting(tester, find.byType(MobileNumberTile)),
+  ),
+  Screenshot(
+    'settings_outgoing_number',
+    (locale) => _settings(locale),
+    then: (tester) => _openUserSetting(tester, find.byType(OutgoingNumberTile)),
   ),
   Screenshot(
     'settings_change_password',
@@ -197,6 +448,44 @@ final screenshots = [
       temporaryRedirect: DemoData.temporaryRedirect,
       home: const _Pushed(_TemporaryRedirectPicker()),
     ),
+  ),
+  Screenshot(
+    'release_notes',
+    (locale) => _recents(locale),
+    then: (tester) async => unawaited(
+      showDialog<void>(
+        context: tester.element(find.byType(RecentCallsPage)),
+        builder: (_) => const ReleaseNotesDialog(
+          releaseNotes: DemoData.releaseNotes,
+          version: '7.0.0',
+        ),
+      ),
+    ),
+  ),
+  Screenshot(
+    'survey_app_rating',
+    (locale) => _recents(locale),
+    then: (tester) async => unawaited(
+      SurveyDialog.show(
+        tester.element(find.byType(RecentCallsPage)),
+        SurveyId.appRating,
+        trigger: const AfterAnAmountOfActionsOnAppLaunchTrigger(),
+      ),
+    ),
+  ),
+  Screenshot(
+    'survey_contacts',
+    (locale) => _recents(locale),
+    then: _openContactsSurvey,
+  ),
+  Screenshot(
+    'survey_contacts_question',
+    (locale) => _recents(locale),
+    then: (tester) async {
+      await _openContactsSurvey(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton));
+    },
   ),
   const Screenshot('login', _onboarding),
   Screenshot(
@@ -264,6 +553,101 @@ final screenshots = [
   ),
 ];
 
+/// The dialer with a number in it, handed to it as another app does.
+DemoApp _dialing(Locale locale) => DemoApp(
+  locale: locale,
+  arguments: DemoData.dialing,
+  home: const _Dialer(),
+);
+
+DemoApp _endedCall(Locale locale) => DemoApp(
+  locale: locale,
+  callerState: FinishedCalling(
+    origin: CallOrigin.incoming,
+    voip: DemoData.ongoingCall,
+  ),
+  home: const CallPage(),
+);
+
+Future<void> _openTransfer(WidgetTester tester) =>
+    tester.tap(find.byIcon(FontAwesomeIcons.arrowRightArrowLeft.data));
+
+/// Asks how the call was, as the call page does for some of the calls.
+Future<void> _askForFeedback(WidgetTester tester) async {
+  unawaited(
+    showDialog<void>(
+      context: tester.element(find.byType(CallPage)),
+      builder: (_) => CallFeedback(
+        onFeedbackReady: (_) {},
+        onUserFinishedFeedbackProcess: () {},
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _rateBadly(WidgetTester tester) async {
+  await tester.tap(find.byIcon(FontAwesomeIcons.solidStar.data).first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _chooseProblem(WidgetTester tester, CallProblem problem) async {
+  await tester.tap(
+    find
+        .descendant(
+          of: find.byType(SelectCallProblem),
+          matching: find.byType(OutlinedButton),
+        )
+        .at(CallProblem.values.indexOf(problem)),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _search(WidgetTester tester, String term) async {
+  await tester.enterText(find.byType(SearchBar), term);
+  FocusManager.instance.primaryFocus?.unfocus();
+}
+
+Future<void> _openSharedContact(WidgetTester tester) async {
+  await tester.tap(find.textContaining('Pieter Groen'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _editSharedContact(WidgetTester tester) async {
+  await _openSharedContact(tester);
+  await tester.tap(
+    find
+        .descendant(
+          of: find.byType(AppBar),
+          // The label on iOS and the pen on Android.
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Text || widget is FaIcon,
+          ),
+        )
+        .last,
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openContactsSurvey(WidgetTester tester) async => unawaited(
+  ContactsSurveyDialog.show(
+    tester.element(find.byType(RecentCallsPage)),
+    inviteToCommunity: false,
+  ),
+);
+
+/// Opens the dialog that changes the setting in [tile], on the user's page.
+Future<void> _openUserSetting(WidgetTester tester, Finder tile) async {
+  await _openSettingsSubPage(tester, FontAwesomeIcons.circleUser);
+  await _tapVisible(
+    tester,
+    find.descendant(
+      of: tile,
+      matching: find.byIcon(FontAwesomeIcons.pen.data),
+    ),
+  );
+}
+
 DemoApp _onboarding(Locale locale) =>
     DemoApp(locale: locale, home: OnboardingPage());
 
@@ -325,15 +709,24 @@ DemoApp _recents(
   Locale locale, {
   bool showCompanyCalls = false,
   bool onlyMissed = false,
+  bool isEmpty = false,
+  Map<Permission, PermissionStatus> permissions = const {},
+  ConnectivityType connectivity = ConnectivityType.wifi,
 }) {
   DemoRecentCallRepository.onlyMissedFromTheStart = onlyMissed;
+  DemoRecentCallRepository.isEmpty = isEmpty;
   unawaited(
     dependencyLocator<SettingsRepository>().change(
       AppSetting.showClientCalls,
       showCompanyCalls,
     ),
   );
-  return DemoApp(locale: locale, home: const _Recents());
+  return DemoApp(
+    locale: locale,
+    permissions: permissions,
+    connectivity: connectivity,
+    home: const _Recents(),
+  );
 }
 
 /// An incoming call with [voip] as its state.
@@ -344,9 +737,17 @@ DemoApp _call(Locale locale, CallSessionState voip) => DemoApp(
 );
 
 /// The contacts page opens on the tab the user last had open.
-DemoApp _colltacts(Locale locale, ColltactTab tab) {
+DemoApp _colltacts(
+  Locale locale,
+  ColltactTab tab, {
+  PermissionStatus contactsPermission = PermissionStatus.granted,
+}) {
   dependencyLocator<StorageRepository>().currentColltactTab = tab;
-  return DemoApp(locale: locale, home: const _Colltacts());
+  return DemoApp(
+    locale: locale,
+    permissions: {Permission.contacts: contactsPermission},
+    home: const _Colltacts(),
+  );
 }
 
 /// A tab of its own on iOS. On Android the dialer button opens it full screen.
@@ -383,13 +784,18 @@ class _Recents extends StatelessWidget {
 
     return NavigationShell(
       tab: MainPageTab.recents,
-      child: RecentCallsPage(
-        listPadding: hasDialerButton
-            ? const EdgeInsets.only(bottom: 96)
-            : EdgeInsets.zero,
-        snackBarPadding: hasDialerButton
-            ? const EdgeInsets.only(right: 72)
-            : EdgeInsets.zero,
+      // As MainPage wraps every tab, for what is wrong with the phone.
+      child: ConnectivityAlert(
+        child: Notice(
+          child: RecentCallsPage(
+            listPadding: hasDialerButton
+                ? const EdgeInsets.only(bottom: 96)
+                : EdgeInsets.zero,
+            snackBarPadding: hasDialerButton
+                ? const EdgeInsets.only(right: 72)
+                : EdgeInsets.zero,
+          ),
+        ),
       ),
     );
   }

@@ -8,6 +8,9 @@ import 'package:vialer/data/models/business_availability/temporary_redirect/temp
 import 'package:vialer/data/models/event/event_bus.dart';
 import 'package:vialer/data/models/relations/events/colleague_list_did_change.dart';
 import 'package:vialer/data/models/relations/user_availability_status.dart';
+import 'package:vialer/data/models/user/connectivity/connectivity_type.dart';
+import 'package:vialer/data/models/user/permissions/permission.dart';
+import 'package:vialer/data/models/user/permissions/permission_status.dart';
 import 'package:vialer/dependency_locator.dart';
 import 'package:vialer/presentation/features/business_availability/controllers/temporary_redirect/cubit.dart';
 import 'package:vialer/presentation/features/colltacts/controllers/colleagues/cubit.dart';
@@ -28,7 +31,7 @@ import 'fakes.dart';
 
 /// The app around [home], as `App` in `lib/presentation/main.dart` builds it,
 /// in [locale] and with the demo state instead of the live one.
-class DemoApp extends StatelessWidget {
+class DemoApp extends StatefulWidget {
   const DemoApp({
     required this.locale,
     required this.home,
@@ -36,6 +39,8 @@ class DemoApp extends StatelessWidget {
     this.availability = DemoData.availability,
     this.temporaryRedirect,
     this.arguments,
+    this.permissions = const {},
+    this.connectivity = ConnectivityType.wifi,
     super.key,
   });
 
@@ -50,6 +55,23 @@ class DemoApp extends StatelessWidget {
   /// What [home] is opened with, as when it is pushed as a named route.
   final Object? arguments;
 
+  /// The permissions that aren't simply granted.
+  final Map<Permission, PermissionStatus> permissions;
+
+  final ConnectivityType connectivity;
+
+  @override
+  State<DemoApp> createState() => _DemoAppState();
+}
+
+class _DemoAppState extends State<DemoApp> {
+  @override
+  void initState() {
+    super.initState();
+    DemoPermissionRepository.exceptions = widget.permissions;
+    DemoConnectivityRepository.type = widget.connectivity;
+  }
+
   @override
   Widget build(BuildContext context) => ProviderScope(
     child: BrandProvider(
@@ -59,7 +81,7 @@ class DemoApp extends StatelessWidget {
           // so its data has loaded by the time the image is taken.
           providers: [
             BlocProvider<CallerCubit>(
-              create: (_) => DemoCallerCubit(callerState),
+              create: (_) => DemoCallerCubit(widget.callerState),
             ),
             BlocProvider<ConnectivityCheckerCubit>(
               lazy: false,
@@ -72,7 +94,9 @@ class DemoApp extends StatelessWidget {
 
                 // As the app hears of it once the user is refreshed.
                 dependencyLocator<EventBus>().broadcast(
-                  TemporaryRedirectDidChangeEvent(current: temporaryRedirect),
+                  TemporaryRedirectDidChangeEvent(
+                    current: widget.temporaryRedirect,
+                  ),
                 );
 
                 return cubit;
@@ -98,7 +122,7 @@ class DemoApp extends StatelessWidget {
                   context.read<SettingsCubit>(),
                 );
                 // As the websocket reports it.
-                unawaited(cubit.check(availability: availability));
+                unawaited(cubit.check(availability: widget.availability));
                 return cubit;
               },
             ),
@@ -134,8 +158,8 @@ class DemoApp extends StatelessWidget {
             darkTheme: _withSystemFontInAppBar(
               context.brand.darkTheme.themeData,
             ),
-            locale: locale,
-            supportedLocales: [locale],
+            locale: widget.locale,
+            supportedLocales: [widget.locale],
             localizationsDelegates: const [
               VialerLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
@@ -143,9 +167,9 @@ class DemoApp extends StatelessWidget {
             onGenerateRoute: (settings) => MaterialPageRoute(
               settings: RouteSettings(
                 name: settings.name,
-                arguments: arguments,
+                arguments: widget.arguments,
               ),
-              builder: (_) => home,
+              builder: (_) => widget.home,
             ),
             // ignore: deprecated_member_use, the app itself still needs it.
             builder: (_, child) => MaterialUiCompatibilityBridge(child: child!),
