@@ -5,6 +5,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +56,41 @@ Future<void> _load(String family, List<String> paths) async {
   }
 
   await loader.load();
+}
+
+/// Names the platform's font on all text that names none, such as a `RichText`
+/// without a style. A device draws that in its system font, but `flutter test`
+/// in boxes.
+class ScreenshotBinding extends AutomatedTestWidgetsFlutterBinding {
+  /// Before the layout, as boxes are wide enough to make a row overflow.
+  @override
+  void drawFrame() {
+    buildOwner!.buildScope(rootElement!);
+    useSystemFontWhereNoneIsNamed();
+    super.drawFrame();
+  }
+
+  void useSystemFontWhereNoneIsNamed() {
+    final style = TextStyle(
+      fontFamily: defaultTargetPlatform == TargetPlatform.iOS
+          ? 'CupertinoSystemText'
+          : 'Roboto',
+    );
+
+    void visit(RenderObject object) {
+      if (object is RenderParagraph && object.text.style?.fontFamily == null) {
+        object.text = TextSpan(style: style, children: [object.text]);
+      } else if (object is RenderEditable) {
+        final text = object.text;
+        if (text != null && text.style?.fontFamily == null) {
+          object.text = TextSpan(style: style, children: [text]);
+        }
+      }
+      object.visitChildren(visit);
+    }
+
+    renderViews.forEach(visit);
+  }
 }
 
 /// Plugins the app calls while starting that have no implementation under
