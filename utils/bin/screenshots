@@ -64,13 +64,50 @@ for brand in $BRANDS; do
         echo "🚨 Unknown brand: $brand (brands/$brand.json does not exist)"
         exit 1
     fi
+done
 
-    echo "📸 $brand"
-    $FLUTTER test $TESTS \
-        --dart-define-from-file="brands/$brand.json" \
+$FLUTTER pub get
+
+COPIES=$(mktemp -d)
+trap 'rm -rf "$COPIES"' EXIT
+
+render() {
+    cd "$COPIES/$1"
+    $FLUTTER test --no-pub $TESTS \
+        --dart-define-from-file="brands/$1.json" \
         --dart-define=LANGUAGES="$LANGUAGES" \
         --dart-define=APPEARANCES="$APPEARANCES" \
         --dart-define=SETS="$SETS"
+}
+
+# The brands render at the same time, each in a copy of the project, as Flutter
+# runs that share a build folder overwrite each other's files. The copies are
+# clones, which take up no space.
+runs=""
+for brand in $BRANDS; do
+    mkdir "$COPIES/$brand"
+    find . -mindepth 1 -maxdepth 1 ! -name build ! -name .git \
+        -exec cp -Rc {} "$COPIES/$brand/" \;
+    render "$brand" > "$COPIES/$brand.log" 2>&1 &
+    runs="$runs $brand:$!"
+done
+
+failed=""
+for run in $runs; do
+    brand=${run%:*}
+    wait "${run#*:}" || failed="$failed $brand"
+    echo "📸 $brand"
+    cat "$COPIES/$brand.log"
+done
+
+if [ -n "$failed" ]; then
+    echo "🚨 Failed to render:$failed"
+    exit 1
+fi
+
+mkdir -p screenshots/output
+for brand in $BRANDS; do
+    cp -Rc "$COPIES/$brand/screenshots/output/" screenshots/output/
 done
 
 (cd screenshots/output && zip -qr ../screenshots.zip .)
