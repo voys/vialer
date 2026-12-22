@@ -443,7 +443,11 @@ void main() {
       expect(find.text(packetLoss), findsOneWidget);
       expect(find.text('12.40 %'), findsOneWidget);
       expect(find.text('320 ms'), findsOneWidget);
-      expect(find.text('poor'), findsNWidgets(3));
+      expect(find.text('poor'), findsNWidgets(2));
+      expect(find.text('good'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Connection quality')), findsOne);
+      expect(find.bySemanticsLabel(RegExp('Incoming audio quality')), findsOne);
+      expect(find.bySemanticsLabel(RegExp('Outgoing audio quality')), findsOne);
       verifyOpenedFrom('warning');
     });
 
