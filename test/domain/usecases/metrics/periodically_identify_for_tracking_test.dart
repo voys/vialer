@@ -20,6 +20,7 @@ void main() {
   setUp(() async {
     metrics = MockMetricsRepository();
     registerMock<MetricsRepository>(metrics);
+    when(metrics.isIdentified).thenAnswer((_) async => true);
     final permissions = MockPermissionRepository();
     registerMock<PermissionRepository>(permissions);
     when(
@@ -62,6 +63,17 @@ void main() {
 
     verifyNever(metrics.identify(any, any));
     expect(storage.lastPeriodicIdentifyTime, lastTime.toUtc());
+  });
+
+  test('identifies within a day when events have no user yet', () async {
+    when(metrics.isIdentified).thenAnswer((_) async => false);
+    storage.lastPeriodicIdentifyTime = DateTime.now().subtract(
+      const Duration(hours: 23),
+    );
+
+    await run();
+
+    verify(metrics.identify(any, any));
   });
 
   test('does nothing before anyone logged in', () async {

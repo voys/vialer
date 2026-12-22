@@ -14,6 +14,9 @@ class _RecordingMetricsRepository extends MetricsRepository {
   Future<void> initialize(String? key) async {}
 
   @override
+  Future<bool> get isIdentified async => true;
+
+  @override
   Future<void> identify(User user, [Map<String, dynamic>? properties]) async {}
 
   @override

@@ -19,6 +19,9 @@ import '../../models/user/user.dart';
 abstract class MetricsRepository {
   Future<void> initialize(String? key);
 
+  /// Whether events are already linked to a user.
+  Future<bool> get isIdentified;
+
   Future<void> identify(
     User user, [
     Map<String, dynamic>? properties,
@@ -58,6 +61,9 @@ class ConsoleLoggingMetricsRepository extends MetricsRepository {
       );
     }
   }
+
+  @override
+  Future<bool> get isIdentified async => true;
 
   @override
   Future<void> identify(
@@ -121,6 +127,10 @@ class SegmentMetricsRepository extends MetricsRepository {
     _analytics ??= createClient(Configuration(key ?? ''))
       ..addPlugin(AnonymizeContext());
   }
+
+  @override
+  Future<bool> get isIdentified async =>
+      (await _analytics?.state.userInfo.state)?.userId != null;
 
   @override
   Future<void> identify(

@@ -1,4 +1,5 @@
 import '../../../data/repositories/legacy/storage.dart';
+import '../../../data/repositories/metrics/metrics.dart';
 import '../../../dependency_locator.dart';
 import '../use_case.dart';
 import '../user/get_stored_user.dart';
@@ -6,6 +7,7 @@ import 'identify_for_tracking.dart';
 
 class PeriodicallyIdentifyForTracking extends UseCase {
   final _storageRepository = dependencyLocator<StorageRepository>();
+  final _metricsRepository = dependencyLocator<MetricsRepository>();
   final _identifyForMetrics = IdentifyForTrackingUseCase();
   final _getUser = GetStoredUserUseCase();
 
@@ -15,7 +17,10 @@ class PeriodicallyIdentifyForTracking extends UseCase {
     // We don't want to do anything if there's no logged in user yet.
     if (_getUser() == null) return;
 
-    if (lastIdentifyTime.isReadyForTracking) {
+    // The user can be missing even if we identified recently, as Segment's
+    // current SDK doesn't read the user stored by the one we used before.
+    if (lastIdentifyTime.isReadyForTracking ||
+        !await _metricsRepository.isIdentified) {
       _storageRepository.lastPeriodicIdentifyTime = DateTime.now();
       return _identifyForMetrics();
     }
