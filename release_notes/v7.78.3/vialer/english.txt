@@ -1,0 +1,4 @@
+- Android: Further fixes to improve audio issues while receiving a notification
+- Re-designed the warning when there are connectivity issues during a call
+- Tapping on the connectivity warning will show call connectivity stats
+- Tapping on call duration will show call connectivity stats

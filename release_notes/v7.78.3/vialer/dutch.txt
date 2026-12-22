@@ -1,0 +1,4 @@
+- Android: Verdere verbeteringen voor audioproblemen bij het ontvangen van een melding
+- De waarschuwing bij verbindingsproblemen tijdens een gesprek heeft een nieuw ontwerp
+- Tik op de verbindingswaarschuwing om statistieken over de gespreksverbinding te bekijken
+- Tik op de gespreksduur om statistieken over de gespreksverbinding te bekijken
