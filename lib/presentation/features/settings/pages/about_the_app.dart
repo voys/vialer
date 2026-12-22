@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vialer/data/models/user/brand.dart';
 import 'package:vialer/presentation/features/settings/widgets/support_button.dart';
 import 'package:vialer/presentation/features/settings/widgets/tile/feature_announcement.dart';
-import 'package:vialer/presentation/resources/localizations.dart';
 import 'package:vialer/presentation/util/brand.dart';
 
 import '../controllers/cubit.dart';
@@ -23,7 +22,7 @@ class AboutTheAppSubPage extends StatelessWidget {
 
         return SettingsSubPage(
           cubit: cubit,
-          title: context.msg.main.settings.subPage.aboutTheApp.title,
+          title: 'About the sprint review demo',
           child: (state) {
             return Column(
               children: [

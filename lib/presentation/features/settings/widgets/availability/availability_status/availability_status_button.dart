@@ -53,7 +53,7 @@ class AvailabilityStatusButton extends StatelessWidget {
       UserAvailabilityStatus.doNotDisturb => (
         strings.doNotDisturb,
         FontAwesomeIcons.bellSlash,
-        colors.userAvailabilityUnavailableAccent,
+        Colors.purple,
         colors.userAvailabilityUnavailable,
       ),
       UserAvailabilityStatus.offline => (

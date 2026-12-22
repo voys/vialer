@@ -41,6 +41,7 @@ import 'package:vialer/presentation/features/recent/recent_calls_page.dart';
 import 'package:vialer/presentation/features/recent/widgets/popup_menu.dart';
 import 'package:vialer/presentation/features/settings/pages/client.dart';
 import 'package:vialer/presentation/features/settings/pages/settings.dart';
+import 'package:vialer/presentation/features/settings/pages/sprint_review_demo.dart';
 import 'package:vialer/presentation/features/settings/widgets/settings_button.dart';
 import 'package:vialer/presentation/features/settings/widgets/tile/change_password.dart';
 import 'package:vialer/presentation/features/settings/widgets/tile/link/sub_page.dart';
@@ -428,6 +429,13 @@ final screenshots = [
     'settings_about_the_app',
     (locale) => _settings(locale),
     then: (tester) => _openSettingsSubPage(tester, FontAwesomeIcons.circleInfo),
+  ),
+  Screenshot(
+    'sprint_review_demo',
+    (locale) => DemoApp(
+      locale: locale,
+      home: const _Pushed(SprintReviewDemoPage()),
+    ),
   ),
   Screenshot(
     'temporary_redirect',
