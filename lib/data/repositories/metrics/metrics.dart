@@ -150,10 +150,12 @@ class AnonymizeContext extends PlatformPlugin {
   @override
   Future<RawEvent> execute(RawEvent event) async {
     event.context?.custom['ip'] = '0.0.0.0';
+    // Null instead of empty: Segment only falls back to the anonymous id when
+    // the device id is missing, and Amplitude rejects events without any id.
     event.context?.device
-      ?..id = ''
-      ..advertisingId = ''
-      ..token = '';
+      ?..id = null
+      ..advertisingId = null
+      ..token = null;
     return event;
   }
 }

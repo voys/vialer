@@ -126,9 +126,6 @@ void main() {
     final context = anonymized.context!.toJson();
     expect(context, containsPair('ip', '0.0.0.0'));
     expect(context['device'], {
-      'id': '',
-      'advertisingId': '',
-      'token': '',
       'manufacturer': 'Google',
       'model': 'Pixel',
       'name': 'Pixel',
