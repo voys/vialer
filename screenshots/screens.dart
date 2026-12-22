@@ -123,6 +123,7 @@ final screenshots = [
       callerState: const NoPermission(dontAskAgain: false),
       home: const _Dialer(),
     ),
+    platform: TargetPlatform.android,
   ),
   Screenshot('call', (locale) => _call(locale, DemoData.ongoingCall)),
   Screenshot(
@@ -239,7 +240,7 @@ final screenshots = [
     (locale) => _colltacts(
       locale,
       ColltactTab.contacts,
-      contactsPermission: PermissionStatus.denied,
+      contactsPermission: PermissionStatus.permanentlyDenied,
     ),
   ),
   Screenshot(
