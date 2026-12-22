@@ -40,6 +40,10 @@ class DemoContactRepository with _Unfaked implements ContactRepository {
   @override
   Future<List<Contact>> getContacts({bool latest = false}) async =>
       DemoData.contacts;
+
+  /// The app forgets the contacts when it may no longer see them.
+  @override
+  Future<void> cleanUp() async {}
 }
 
 class DemoSharedContactsRepository
@@ -50,11 +54,13 @@ class DemoSharedContactsRepository
       DemoData.sharedContacts;
 }
 
-/// Every permission the app asks for has been granted.
+/// Every permission the app asks for has been granted, except [exceptions].
 class DemoPermissionRepository with _Unfaked implements PermissionRepository {
+  static var exceptions = const <Permission, PermissionStatus>{};
+
   @override
   Future<PermissionStatus> getPermissionStatus(Permission permission) async =>
-      PermissionStatus.granted;
+      exceptions[permission] ?? PermissionStatus.granted;
 
   @override
   Future<PermissionStatus> requestPermission(Permission permission) async =>
@@ -65,7 +71,10 @@ class DemoPermissionRepository with _Unfaked implements PermissionRepository {
 /// handed to the cubits that would receive them from it.
 class DemoResgate with _Unfaked implements Resgate {
   @override
-  bool get isConnected => true;
+  bool isConnected = true;
+
+  @override
+  Future<void> refresh() async {}
 }
 
 /// Nothing copied, so the dialer offers no paste.
@@ -80,8 +89,10 @@ class DemoClipboardRepository with _Unfaked implements ClipboardRepository {
 class DemoConnectivityRepository
     with _Unfaked
     implements ConnectivityRepository {
+  static var type = ConnectivityType.wifi;
+
   @override
-  Future<ConnectivityType> get currentType async => ConnectivityType.wifi;
+  Future<ConnectivityType> get currentType async => type;
 
   @override
   Stream<ConnectivityType> get statusStream => const Stream.empty();
@@ -93,12 +104,15 @@ class DemoRecentCallRepository with _Unfaked implements RecentCallRepository {
   /// whichever call was in their row before.
   static var onlyMissedFromTheStart = false;
 
+  /// Gives no calls at all, as for someone who hasn't called yet.
+  static var isEmpty = false;
+
   @override
   Future<List<CallRecord>> getRecentCalls({
     required int page,
     bool onlyMissedCalls = false,
     Iterable<Contact> contacts = const [],
-  }) async => page > 1
+  }) async => page > 1 || isEmpty
       ? const []
       : [
           for (final call in DemoData.recentCalls)
@@ -206,4 +220,11 @@ class DemoCallerCubit extends Cubit<CallerState>
 
   @override
   Future<void> requestPermission() async {}
+
+  /// The app holds the call when starting a transfer.
+  @override
+  Future<void> holdVoipCall() async {}
+
+  /// Moves on to [state], for what the app only shows when it changes.
+  void moveTo(CallerState state) => emit(state);
 }

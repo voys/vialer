@@ -12,6 +12,7 @@ import 'package:vialer/data/repositories/clipboard/clipboard_repository.dart';
 import 'package:vialer/data/repositories/colltacts/contact_repository.dart';
 import 'package:vialer/data/repositories/colltacts/shared_contacts/shared_contacts_repository.dart';
 import 'package:vialer/data/repositories/env.dart';
+import 'package:vialer/data/repositories/legacy/memory_storage_repository.dart';
 import 'package:vialer/data/repositories/legacy/storage.dart';
 import 'package:vialer/data/repositories/onboarding/country_repository.dart';
 import 'package:vialer/data/repositories/phone_numbers/phone_number_repository.dart';
@@ -71,7 +72,10 @@ Future<void> setUpDemoDependencies() async {
   dependencyLocator<StorageRepository>()
     ..user = DemoData.user
     ..hasCompletedOnboarding = true
-    ..availableDestinations = DemoData.destinations;
+    ..availableDestinations = DemoData.destinations
+    ..recentOutgoingNumbers = DemoData.recentOutgoingNumbers;
+  dependencyLocator<MemoryStorageRepository>().regionNumber =
+      DemoData.regionNumber;
   final settings = dependencyLocator<SettingsRepository>();
   await settings.change(
     CallSetting.destination,

@@ -6,6 +6,7 @@ import 'package:flutter_phone_lib/flutter_phone_lib.dart' as fpl;
 import 'package:vialer/data/models/business_availability/temporary_redirect/temporary_redirect.dart';
 import 'package:vialer/data/models/call_records/call_record.dart';
 import 'package:vialer/data/models/call_records/item.dart';
+import 'package:vialer/data/models/calling/outgoing_number/outgoing_number.dart';
 import 'package:vialer/data/models/calling/voip/destination.dart';
 import 'package:vialer/data/models/colltacts/contact.dart';
 import 'package:vialer/data/models/colltacts/shared_contacts/shared_contact.dart';
@@ -38,7 +39,9 @@ abstract final class DemoData {
         middlewareUrl: Uri.parse('https://example.com'),
         sipUrl: Uri.parse('sip.example.com'),
       ),
+      outgoingNumbers: outgoingNumbers,
       voicemailAccounts: const [voicemail],
+      enabledModules: const [Module.summarizeCallTranscriptions],
     ),
     appAccount: const AppAccount(
       sipUserId: '1001',
@@ -54,6 +57,21 @@ abstract final class DemoData {
       Permission.canViewVoicemailAccounts,
     },
   );
+
+  /// The numbers the user can call with. The landlines are from a range that is
+  /// reserved for fiction.
+  static const outgoingNumbers = [
+    OutgoingNumber.unsuppressed(fakeMobileNumber),
+    OutgoingNumber.unsuppressed('+442079460101', description: 'Reception'),
+    OutgoingNumber.unsuppressed('+442079460102', description: 'Sales'),
+    OutgoingNumber.unsuppressed('+442079460103', description: 'Support'),
+    OutgoingNumber.unsuppressed('+442079460104', description: 'Planning'),
+  ];
+
+  static final recentOutgoingNumbers = outgoingNumbers.sublist(1, 3);
+
+  /// The number a call without VoIP is routed through.
+  static const regionNumber = '+442079460100';
 
   /// Only ever shown as dots, on the login page.
   static const password = 'demo-password';
@@ -151,6 +169,26 @@ abstract final class DemoData {
     ),
   );
 
+  /// The same call, over a connection that is too poor for it.
+  static final poorQualityCall = fpl.CallSessionState(
+    activeCall: _amaraCall.copyWith(mos: 1.2, currentMos: 1.2),
+    audioState: _audio(),
+  );
+
+  /// Calling a colleague to transfer the call to, with the customer on hold.
+  static final transferringCall = fpl.CallSessionState(
+    activeCall: _voipCall(
+      'Anouk Meijer',
+      remoteNumber: '203',
+      prettyNumber: '203',
+      state: fpl.CallState.connected,
+      direction: fpl.CallDirection.outbound,
+      duration: 21,
+    ),
+    inactiveCall: callOnHold.activeCall,
+    audioState: _audio(),
+  );
+
   static final callOnHold = fpl.CallSessionState(
     activeCall: _amaraCall.copyWith(
       state: fpl.CallState.heldByLocal,
@@ -203,6 +241,16 @@ abstract final class DemoData {
   static Contact contact(String givenName) =>
       contacts.firstWhere((contact) => contact.givenName == givenName);
 
+  static const callSummary =
+      'Amara asked about the drawings for the new studio. The first version is '
+      'nearly done, and will be sent over by Friday. They would like to go '
+      'through it together next week, preferably on Tuesday morning.';
+
+  static const releaseNotes =
+      '- Find a colleague faster with the new search\n'
+      '- See a summary of your calls in the recents\n'
+      '- Fixed a few small problems';
+
   /// Newest first, as the app lists them.
   static List<CallRecord> get recentCalls {
     final now = DateTime.now();
@@ -214,6 +262,7 @@ abstract final class DemoData {
         Direction.inbound,
         at: today.add(const Duration(hours: 11, minutes: 42)),
         duration: const Duration(minutes: 6, seconds: 13),
+        summary: callSummary,
       ),
       _call(
         'Jasper',
@@ -505,6 +554,7 @@ CallRecord _call(
   required DateTime at,
   Duration duration = Duration.zero,
   bool answered = true,
+  String? summary,
 }) {
   final contact = DemoData.contact(givenName);
   final them = CallParty(
@@ -530,5 +580,6 @@ CallRecord _call(
     caller: isInbound ? them : me,
     destination: isInbound ? me : them,
     contact: contact,
+    summary: summary,
   );
 }

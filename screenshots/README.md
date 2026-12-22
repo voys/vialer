@@ -60,6 +60,6 @@ that only exists on one platform, such as the Android permissions in the
 onboarding, names it with `platform`.
 
 Text whose style names no font family, such as a `RichText` without a style,
-draws as boxes: a device falls back to its system font there, but `flutter
-test` always falls back to its test font. So do emoji. The call transfer
-screens, contact search and the shared contact form are left out for that.
+gets the platform's system font from `ScreenshotBinding`, as `flutter test`
+would draw it as boxes. Emoji still are boxes, such as the flag in front of a
+phone number.
