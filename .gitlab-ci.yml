@@ -198,6 +198,7 @@ compare-screenshots:
         - "pubspec.{yaml,lock}"
         - "utils/bin/*"
         - "utils/ci/codemagic/bin/*"
+        - ".phrase.yml"
         - ".gitlab-ci.yml"
         - "codemagic.yaml"
       allow_failure: true

@@ -1,8 +1,8 @@
 # Screenshots
 
 Renders the real app screens, filled with invented data, without a device or
-simulator. They are the App Store and Play Store screenshots, and show on every
-merge request which screens look different from main.
+simulator. They are the App Store and Play Store screenshots, and show which
+screens look different from main on merge requests that can change them.
 
 ```bash
 utils/bin/screenshots                    # every brand, platform and language
