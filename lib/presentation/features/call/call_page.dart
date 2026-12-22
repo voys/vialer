@@ -370,23 +370,23 @@ class _CallHeader extends StatelessWidget {
         ),
         child: Column(
           children: [
-            const Gap(12),
+            const Gap(16),
             Text(
               call.remotePartyHeading,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w300,
+                height: 1.2,
               ),
             ),
-            const Gap(2),
             Text(
               call.remotePartySubheading,
               style: const TextStyle(
                 fontSize: 16,
               ),
             ),
-            const Gap(4),
+            const Gap(12),
             GestureDetector(
               onTap: () =>
                   onShowConnectionDetails(_ConnectionDetailsSource.duration),
