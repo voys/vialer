@@ -71,39 +71,32 @@ $FLUTTER pub get
 COPIES=$(mktemp -d)
 trap 'rm -rf "$COPIES"' EXIT
 
+# In a copy of the project, as Flutter runs that share a build folder overwrite
+# each other's files. The copies are clones, which take up no space.
 render() {
-    cd "$COPIES/$1"
-    $FLUTTER test --no-pub $TESTS \
-        --dart-define-from-file="brands/$1.json" \
-        --dart-define=LANGUAGES="$LANGUAGES" \
-        --dart-define=APPEARANCES="$APPEARANCES" \
-        --dart-define=SETS="$SETS"
-}
-
-# The brands render at the same time, each in a copy of the project, as Flutter
-# runs that share a build folder overwrite each other's files. The copies are
-# clones, which take up no space.
-runs=""
-for brand in $BRANDS; do
-    mkdir "$COPIES/$brand"
+    mkdir "$COPIES/$1"
     find . -mindepth 1 -maxdepth 1 ! -name build ! -name .git \
-        -exec cp -Rc {} "$COPIES/$brand/" \;
-    render "$brand" > "$COPIES/$brand.log" 2>&1 &
-    runs="$runs $brand:$!"
-done
+        -exec cp -Rc {} "$COPIES/$1/" \;
 
-failed=""
-for run in $runs; do
-    brand=${run%:*}
-    wait "${run#*:}" || failed="$failed $brand"
-    echo "📸 $brand"
-    cat "$COPIES/$brand.log"
-done
+    result=0
+    (
+        cd "$COPIES/$1" && $FLUTTER test --no-pub $TESTS \
+            --dart-define-from-file="brands/$1.json" \
+            --dart-define=LANGUAGES="$LANGUAGES" \
+            --dart-define=APPEARANCES="$APPEARANCES" \
+            --dart-define=SETS="$SETS"
+    ) > "$COPIES/$1.log" 2>&1 || result=1
 
-if [ -n "$failed" ]; then
-    echo "🚨 Failed to render:$failed"
-    exit 1
-fi
+    echo "📸 $1"
+    cat "$COPIES/$1.log"
+    [ $result = 0 ] || echo "🚨 Failed to render $1"
+    return $result
+}
+export -f render
+export COPIES FLUTTER TESTS LANGUAGES APPEARANCES SETS
+
+# Two brands at a time, as more overload Codemagic's machine and take longer.
+printf '%s\n' $BRANDS | xargs -P 2 -I {} bash -ec 'render "$1"' _ {}
 
 mkdir -p screenshots/output
 for brand in $BRANDS; do
