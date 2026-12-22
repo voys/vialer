@@ -428,6 +428,7 @@ workflows:
     artifacts:
       - screenshots/screenshots.zip
     triggering:
+      cancel_previous_builds: true
       events:
         - push
       branch_patterns:
