@@ -41,12 +41,12 @@ straight away. Later pipelines update the same thread.
 
 ## How it works
 
-The export is a widget test, `export_screenshots.dart`, run once per brand and
-platform. It starts the app's own dependencies, then swaps the repositories that
-would reach the network, the phone or the VoIP library for the fakes in
-`src/fakes.dart`. The screens and their cubits are the app's own, so the images
-follow the app as it changes. A screen that starts depending on something new
-fails the export with the repository method that needs faking.
+The export is a widget test, `export_screenshots.dart`, run once per brand,
+with a test file per platform. It starts the app's own dependencies, then swaps
+the repositories that would reach the network, the phone or the VoIP library
+for the fakes in `src/fakes.dart`. The screens and their cubits are the app's
+own, so the images follow the app as it changes. A screen that starts depending
+on something new fails the export with the repository method that needs faking.
 
 The navigation bar is copied from `MainPage` into `src/navigation_shell.dart`,
 because `MainPage` itself starts the websocket, surveys and update checks.

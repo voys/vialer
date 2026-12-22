@@ -19,25 +19,17 @@ import 'src/demo_dependencies.dart';
 import 'src/headless.dart';
 import 'src/screenshot_sets.dart';
 
-/// Writes every screenshot of the brand and platform it is built for, in
+/// Writes every screenshot of the brand it is built for on [platform], in
 /// every language and appearance, to
 /// `screenshots/output/<brand>/<language>/<set>/`, and an overview of all the
 /// bare screens to `screenshots/output/<brand>/collage_<brand>_<platform>.png`.
 /// The dark ones go to `<set>_dark/` and `collage_<brand>_<platform>_dark.png`.
 ///
-/// Run it through `utils/bin/screenshots`, which builds each brand for each
-/// platform in turn. The platform needs a run of its own, because the app
-/// builds its theme once for the platform it starts on.
-void main() {
+/// Run it through `utils/bin/screenshots`. Each platform has a test file of its
+/// own, because the app builds its theme once for the platform it starts on.
+void exportScreenshots(TargetPlatform platform) {
   ScreenshotBinding();
 
-  final platform = switch (const String.fromEnvironment('PLATFORM')) {
-    'ios' => TargetPlatform.iOS,
-    'android' => TargetPlatform.android,
-    _ => throw ArgumentError(
-      'Pass --dart-define=PLATFORM=ios or --dart-define=PLATFORM=android',
-    ),
-  };
   final sets = _only(
     const String.fromEnvironment('SETS'),
     screenshotSets.where((set) => set.platform == platform),
@@ -125,7 +117,7 @@ void main() {
               // Named after the brand too, to tell them apart outside their
               // folder, such as among Codemagic's artefacts.
               '$output/collage_${brand}_'
-              '${const String.fromEnvironment('PLATFORM')}$suffix.png',
+              '${platform.name.toLowerCase()}$suffix.png',
             ),
           );
         }

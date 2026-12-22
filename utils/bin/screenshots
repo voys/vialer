@@ -43,6 +43,12 @@ if [ -n "$SETS" ] && [ -z "$LANGUAGES" ]; then
     LANGUAGES="en"
 fi
 
+# One run for both platforms, which Flutter renders side by side.
+TESTS=""
+for platform in $PLATFORMS; do
+    TESTS="$TESTS screenshots/${platform}_test.dart"
+done
+
 if [ -x .fvm/flutter_sdk/bin/flutter ]; then
     FLUTTER=.fvm/flutter_sdk/bin/flutter
 else
@@ -59,17 +65,12 @@ for brand in $BRANDS; do
         exit 1
     fi
 
-    # The app builds its theme once for the platform it starts on, so each
-    # platform is a run of its own.
-    for platform in $PLATFORMS; do
-        echo "📸 $brand on $platform"
-        $FLUTTER test screenshots/export_screenshots.dart \
-            --dart-define-from-file="brands/$brand.json" \
-            --dart-define=PLATFORM="$platform" \
-            --dart-define=LANGUAGES="$LANGUAGES" \
-            --dart-define=APPEARANCES="$APPEARANCES" \
-            --dart-define=SETS="$SETS"
-    done
+    echo "📸 $brand"
+    $FLUTTER test $TESTS \
+        --dart-define-from-file="brands/$brand.json" \
+        --dart-define=LANGUAGES="$LANGUAGES" \
+        --dart-define=APPEARANCES="$APPEARANCES" \
+        --dart-define=SETS="$SETS"
 done
 
 (cd screenshots/output && zip -qr ../screenshots.zip .)
