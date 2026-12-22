@@ -1,7 +1,8 @@
-# Store screenshots
+# Screenshots
 
-Renders the App Store and Play Store screenshots from the real app screens,
-filled with invented data, without a device or simulator.
+Renders the real app screens, filled with invented data, without a device or
+simulator. They are the App Store and Play Store screenshots, and show on every
+merge request which screens look different from main.
 
 ```bash
 utils/bin/screenshots                    # every brand, platform and language
@@ -24,14 +25,19 @@ It needs macOS: the iOS sets are set in San Francisco, read from
 `/System/Library/Fonts`, and the Android sets in the Roboto that comes with the
 Flutter SDK.
 
-Every push to `main` runs the export on Codemagic's `generate-screenshots`
-workflow. Download `screenshots.zip` from that build's artefacts on Codemagic.
+## Store screenshots
 
-Every merge request gets a thread from Codemagic's
-`generate-screenshot-collages` workflow, saying which bare Android phone
-screens look different from main, with the changes marked, and holding all
-the collages. With differences it stays open for someone to resolve, without
-it is resolved straight away. Later pipelines update the same thread.
+Every push to `main` renders all of them on Codemagic's
+`generate-store-screenshots` workflow. Download `screenshots.zip` from that
+build's artefacts on Codemagic.
+
+## Comparing screenshots on merge requests
+
+The `compare-screenshots` job runs the Codemagic workflow of the same name and
+posts a thread on the merge request. It says which bare Android phone screens
+look different from main, with the changes marked, and holds all the collages.
+With differences it stays open for someone to resolve, without it is resolved
+straight away. Later pipelines update the same thread.
 
 ## How it works
 

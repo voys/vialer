@@ -180,7 +180,7 @@ integration-tests-android:
 # Renders every screen of each brand into one image per platform, and posts
 # them on the merge request in a thread that points out the screens that look
 # different from main.
-add-screenshots-to-merge-request:
+compare-screenshots:
   extends: .integration-test-codemagic
   stage: build and test
   rules:
@@ -189,7 +189,7 @@ add-screenshots-to-merge-request:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       allow_failure: true
   variables:
-    CODEMAGIC_WORKFLOW: "generate-screenshot-collages"
+    CODEMAGIC_WORKFLOW: "compare-screenshots"
   script:
     - dart pub global run ci_utils:build_via_codemagic
     - dart pub global run ci_utils:post_screenshots annotations.json
