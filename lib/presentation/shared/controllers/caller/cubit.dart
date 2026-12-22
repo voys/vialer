@@ -222,6 +222,7 @@ class CallerCubit extends Cubit<CallerState> with Loggable {
     feedback: result,
     usedRoutes: _preservedCallSessionState.usedAudioRoutes,
     mos: _preservedCallSessionState.mos,
+    callWithAudioStats: _preservedCallSessionState.callWithAudioStats,
     call: call,
   );
 
@@ -453,6 +454,7 @@ class CallerCubit extends Cubit<CallerState> with Loggable {
     usedRoutes: _preservedCallSessionState.usedAudioRoutes,
     usedBluetoothDevices: _preservedCallSessionState.usedBluetoothDevices,
     mos: _preservedCallSessionState.mos,
+    callWithAudioStats: _preservedCallSessionState.callWithAudioStats,
     reason: callSessionState.activeCall?.reason,
   );
 
@@ -653,6 +655,10 @@ class _PreservedCallSessionState {
 
   double get mos => _mos;
 
+  /// Kept as PhoneLib delivered it, so its sustained quality can still be
+  /// read once the audio stream has stopped.
+  Call? callWithAudioStats;
+
   final usedBluetoothDevices = <String>{};
   final usedAudioRoutes = <AudioRoute>{};
 
@@ -670,6 +676,10 @@ class _PreservedCallSessionState {
 
       if (mos > 0.0) {
         _mos = mos;
+      }
+
+      if (state.activeCall?.audioStats != null) {
+        callWithAudioStats = state.activeCall;
       }
     }
   }

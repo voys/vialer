@@ -44,11 +44,30 @@ void main() {
       ),
       usedRoutes: {AudioRoute.bluetooth, AudioRoute.phone},
       mos: 3.5,
+      callWithAudioStats: TestFactory.withSustainedQuality(
+        TestFactory.voipCall(
+          audioStats: const AudioStats(
+            incomingLossRate: 12,
+            incomingLateRate: 1,
+            outgoingLossRate: 2,
+            roundTripDelay: 0.1,
+          ),
+        ),
+        ConnectionQuality.poor,
+      ),
     );
 
     expect(trackedProperties(), {
       'rating': 2,
       'mos': 3.5,
+      'connection-quality': 'poor',
+      'incoming-connection-quality': 'poor',
+      'outgoing-connection-quality': 'good',
+      'sustained-connection-quality': 'poor',
+      'incoming-loss-rate': 12.0,
+      'incoming-late-rate': 1.0,
+      'outgoing-loss-rate': 2.0,
+      'round-trip-delay': 0.1,
       'duration': 125,
       'direction': 'inbound',
       'bluetooth-used': true,
@@ -80,6 +99,7 @@ void main() {
       call: TestFactory.voipCall(),
       usedRoutes: {},
       mos: 4.4,
+      callWithAudioStats: null,
     );
 
     final properties = trackedProperties();
@@ -98,6 +118,7 @@ void main() {
       call: TestFactory.voipCall(),
       usedRoutes: {AudioRoute.bluetooth, AudioRoute.speaker, AudioRoute.phone},
       mos: 1,
+      callWithAudioStats: null,
     );
 
     final properties = trackedProperties();

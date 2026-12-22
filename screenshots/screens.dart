@@ -148,25 +148,20 @@ final screenshots = [
   ),
   Screenshot('call_on_hold', (locale) => _call(locale, DemoData.callOnHold)),
   Screenshot(
+    'call_poor_connection',
+    (locale) => _call(locale, DemoData.callOnPoorConnection),
+  ),
+  Screenshot(
+    'call_connection_details',
+    (locale) => _call(locale, DemoData.callOnPoorConnection),
+    then: (tester) => tester.tap(
+      find.byIcon(FontAwesomeIcons.triangleExclamation.data),
+    ),
+  ),
+  Screenshot(
     'call_keypad',
     (locale) => _call(locale, DemoData.ongoingCall),
     then: (tester) => tester.tap(find.byIcon(Icons.dialpad)),
-  ),
-  Screenshot(
-    'call_poor_connection',
-    (locale) => _call(locale, DemoData.ongoingCall),
-    then: (tester) async {
-      (tester.element(find.byType(CallPage)).read<CallerCubit>()
-              as DemoCallerCubit)
-          .moveTo(
-            Calling(
-              origin: CallOrigin.incoming,
-              voip: DemoData.poorQualityCall,
-            ),
-          );
-      // The warning only comes once the connection has been poor for a while.
-      await tester.pump(const Duration(seconds: badCallQualityMinDuration + 1));
-    },
   ),
   Screenshot(
     'call_transfer',

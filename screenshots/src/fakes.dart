@@ -224,7 +224,4 @@ class DemoCallerCubit extends Cubit<CallerState>
   /// The app holds the call when starting a transfer.
   @override
   Future<void> holdVoipCall() async {}
-
-  /// Moves on to [state], for what the app only shows when it changes.
-  void moveTo(CallerState state) => emit(state);
 }

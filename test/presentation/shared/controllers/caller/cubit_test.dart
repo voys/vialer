@@ -53,11 +53,13 @@ void main() {
     AudioRoute route = AudioRoute.phone,
     String? bluetoothDeviceName,
     double mos = 4.2,
+    AudioStats? audioStats,
   }) => TestFactory.callSessionState(
     activeCall: TestFactory.voipCall(
       direction: direction,
       state: state,
       mos: mos,
+      audioStats: audioStats,
     ),
     audioState: TestFactory.audioState(
       currentRoute: route,
@@ -699,6 +701,38 @@ void main() {
       expect(properties['bluetooth-device-list'], 'Headset');
       expect(properties['bluetooth-device-count'], 1);
       expect(properties['mos'], 4.2);
+    });
+
+    test('tracks the call quality from the last audio stats', () async {
+      emit(cubit, Calling(origin: CallOrigin.dialer, voip: session()));
+
+      await sendEvent(TestFactory.voipEvent(CallConnected));
+      final update = TestFactory.voipEvent(
+        AudioStateUpdated,
+        state: session(
+          audioStats: const AudioStats(
+            incomingLossRate: 12,
+            incomingLateRate: 1,
+            outgoingLossRate: 2,
+            roundTripDelay: 0.1,
+          ),
+        ),
+      );
+      TestFactory.withSustainedQuality(
+        (update as CallSessionEvent).state!.activeCall!,
+        ConnectionQuality.poor,
+      );
+      await sendEvent(update);
+      await sendEvent(
+        TestFactory.voipEvent(
+          CallEnded,
+          state: session(state: CallState.ended),
+        ),
+      );
+
+      final properties = trackedProperties('voip-call-ended');
+      expect(properties['sustained-connection-quality'], 'poor');
+      expect(properties['incoming-loss-rate'], 12.0);
     });
 
     test('counts an ended call towards the app rating survey', () async {

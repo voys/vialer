@@ -88,9 +88,10 @@ abstract class CallProcessState extends CallOriginDetermined {
       isInTransfer && voipCall!.isOnHold ||
       voipCall?.state == CallState.connected;
 
+  /// Read from the [Call] PhoneLib delivered: a copied or rebuilt [Call] is
+  /// always [ConnectionQuality.unknown].
   bool get isInBadQualityCall =>
-      voipCall!.hasValidMosValue &&
-      voipCall!.currentMos < badCallQualityMosThreshold;
+      voipCall?.sustainedConnectionQuality == ConnectionQuality.poor;
 
   @override
   List<Object?> get props => [
@@ -344,16 +345,4 @@ enum CallOrigin {
   sharedContacts,
   colleagues,
   unknown,
-}
-
-/// The threshold below which we consider a call to be of bad quality.
-const badCallQualityMosThreshold = 2;
-
-/// A call must be below [badCallQualityMosThreshold] for this many seconds
-/// before it will be considered a bad quality call.
-const badCallQualityMinDuration = 5;
-
-extension on Call? {
-  bool get hasValidMosValue =>
-      this != null && this!.currentMos > 0 && this!.duration >= 2;
 }
