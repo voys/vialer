@@ -652,10 +652,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_phone_lib
-      sha256: "5c4bb25854ba67af087cb76dce08dcbc7ee5dadfe07c07b70141d18617d98270"
+      sha256: "3ecbe42aa7e3e2c5c9be76a10799833091375cf8e7a7dcf8381afeb22870f82a"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.28"
+    version: "1.0.29"
   flutter_platform_widgets:
     dependency: "direct main"
     description:
